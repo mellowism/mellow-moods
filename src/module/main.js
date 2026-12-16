@@ -1,39 +1,39 @@
 import { MODULE_ID, SETTING } from './constants.js';
 import { getMoods, getMood, getActiveId } from './store.js';
 import { mood } from './engine.js';
-import { MoodManager } from './manager.js';
+import { MoodsTab, registerTab } from './tab.js';
 import { registerSceneHooks, sceneMoodId } from './scene.js';
+import { sendRoom } from './light.js';
+import { startRandom } from './random.js';
 
 /**
- * Mellow Moods — one click sets the mood: ambience, music, sound layers,
- * room lights (webhook), weather (FXMaster) and scene darkness.
+ * Mellow Moods — one click sets the mood: ambience, music, sounds, room light
+ * (webhook), effects (FXMaster) and scene darkness. Edited in the Moods sidebar tab.
  *
  * API: game.modules.get("mellow-moods").api
  *   .mood(id)       switch to a mood; .mood(null) = no mood   (GM only)
  *   .current()      the active mood, or null
  *   .list()         all moods
  *   .get(id)        one mood
- *   .open()         open the Moods window
+ *   .open()         show the Moods tab
  *   .sceneMood(s)   id of the mood set on a scene, or null
+ *   .light(data)    send room-light fields to the webhook, e.g.
+ *                   { effect: "fire", color: "#ff1900", brightness: 70, snapshot: "combat" }
+ *                   or { restore: "combat" }   (for combat macros)
  * Hook: "mellow-moods.applied" (next, prev) after every switch.
  */
 
 Hooks.once('init', () => {
-  game.settings.register(MODULE_ID, SETTING.MOODS, {
-    scope: 'world', config: false, type: Object, default: { list: [] },
-    onChange: () => MoodManager.refresh()
+  const refresh = () => MoodsTab.refresh();
+  game.settings.register(MODULE_ID, SETTING.MOODS, { scope: 'world', config: false, type: Object, default: { list: [] }, onChange: refresh });
+  game.settings.register(MODULE_ID, SETTING.ACTIVE, { scope: 'world', config: false, type: String, default: '', onChange: refresh });
+  game.settings.register(MODULE_ID, SETTING.LIBRARY, { scope: 'world', config: false, type: Object, default: { list: [] }, onChange: refresh });
+  game.settings.register(MODULE_ID, SETTING.WEBHOOK, {
+    name: 'MOODS.Settings.Webhook.Name', hint: 'MOODS.Settings.Webhook.Hint',
+    scope: 'world', config: true, restricted: true, type: String, default: '', onChange: refresh
   });
-  game.settings.register(MODULE_ID, SETTING.ACTIVE, {
-    scope: 'world', config: false, type: String, default: '',
-    onChange: () => MoodManager.refresh()
-  });
-  game.settings.registerMenu(MODULE_ID, 'manager', {
-    name: 'MOODS.Settings.Manager.Name',
-    label: 'MOODS.Settings.Manager.Label',
-    icon: 'fas fa-masks-theater',
-    type: MoodManager,
-    restricted: true
-  });
+
+  registerTab();
 
   const mod = game.modules.get(MODULE_ID);
   if (mod) {
@@ -42,9 +42,29 @@ Hooks.once('init', () => {
       current: () => getMood(getActiveId()),
       list: () => getMoods(),
       get: (id) => getMood(id),
-      open: () => new MoodManager().render(true),
-      sceneMood: (scene) => sceneMoodId(scene ?? game.scenes?.active)
+      open: () => { ui.sidebar?.expand?.(); ui.sidebar?.changeTab?.(MODULE_ID, 'primary'); },
+      sceneMood: (scene) => sceneMoodId(scene ?? game.scenes?.active),
+      light: (data) => sendRoom({ transition: 3, ...data })
     };
   }
   registerSceneHooks();
+});
+
+Hooks.once('ready', () => {
+  if (!game.user?.isGM) {
+    // The tab is for GMs; hide its button if this Foundry version shows it anyway.
+    const style = document.createElement('style');
+    style.textContent = `#sidebar-tabs [data-tab="${MODULE_ID}"], #sidebar .tabs [data-tab="${MODULE_ID}"] { display: none !important; }`;
+    document.head.appendChild(style);
+    return;
+  }
+  // Random sounds run on a timer in the GM's browser: start them again after a reload.
+  const gm = game.users?.activeGM;
+  if (gm && !gm.isSelf) return;
+  const active = getMood(getActiveId());
+  if (active?.layers.some(l => l.mode === 'random')) startRandom(active.layers);
+});
+
+Hooks.on('updateScene', (scene, change) => {
+  if (change?.active === true || foundry.utils.hasProperty(change, `flags.${MODULE_ID}`)) MoodsTab.refresh();
 });

@@ -1,9 +1,20 @@
 export const MODULE_ID = 'mellow-moods';
 
 export const SETTING = {
-  MOODS: 'moods',     // { list: Mood[] }
-  ACTIVE: 'active'    // id of the active mood, '' when none
+  MOODS: 'moods',       // { list: Mood[] }
+  ACTIVE: 'active',     // id of the active mood, '' when none
+  LIBRARY: 'library',   // { list: SavedEffect[] } — named effects copied from a scene
+  WEBHOOK: 'webhook'    // room-light webhook URL (one for all moods)
 };
+
+/** Room-light effects a mood can send. */
+export const ROOM_EFFECTS = ['off', 'steady', 'candle', 'fire', 'pulse'];
+
+/** Effect strength → multiplier on FXMaster's default density (particles). */
+export const STRENGTH = { light: 0.5, medium: 1, heavy: 2 };
+
+/** Random sounds: default gap between plays (seconds). */
+export const RANDOM_EVERY = [10, 40];
 
 export const FLAG = {
   FX: 'fx',                       // scene: FXMaster effect ids this module started

@@ -43,7 +43,7 @@ export async function onSceneActivated(scene) {
   const keep = scene.playlist ?? null;
   const id = sceneMoodId(scene);
   if (id) return mood(id, { scene, keep });
-  if (getActiveId() || hasLeftovers(scene)) return mood(null, { scene, keep, quiet: true });
+  if (getActiveId() || hasLeftovers(scene)) return mood(null, { scene, keep, quiet: true, keepRoom: true });
 }
 
 function addMoodField(app, html) {

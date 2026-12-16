@@ -1,4 +1,5 @@
-import { MODULE_ID, FLAG } from './constants.js';
+import { MODULE_ID, FLAG, STRENGTH } from './constants.js';
+import { getSaved } from './store.js';
 
 /**
  * Weather through FXMaster's API (8.x): effects.play({particles, filters, scene})
@@ -17,6 +18,59 @@ export function hasWeather() {
 }
 
 const EMPTY = { particles: [], filters: [] };
+
+/** FXMaster's effect classes: { particles: {type: cls}, filters: {type: cls} }. */
+export function fxCatalog() {
+  const fx = CONFIG.fxmaster ?? {};
+  return { particles: fx.particleEffects ?? {}, filters: fx.filterEffects ?? {} };
+}
+
+function defaultDensity(type) {
+  const d = Number(fxCatalog().particles[type]?.default?.density);
+  return Number.isFinite(d) && d > 0 ? d : 0.5;
+}
+
+/**
+ * A mood's effects as FXMaster entries { kind, type, options }.
+ * Strength scales FXMaster's default density (particles); filters use their defaults.
+ * Named effects ({ saved }) come from the library; missing ones are reported.
+ */
+export function resolveEffects(list, missing = []) {
+  const out = [];
+  for (const e of list ?? []) {
+    if (e.saved) {
+      const saved = getSaved(e.saved);
+      if (saved) out.push(...saved.entries.map(x => ({ kind: x.kind, type: x.type, options: foundry.utils.deepClone(x.options ?? {}) })));
+      else missing.push(e.saved);
+      continue;
+    }
+    let options = foundry.utils.deepClone(e.options ?? {});
+    if (e.strength && e.kind === 'particle') {
+      const d = defaultDensity(e.type) * (STRENGTH[e.strength] ?? 1);
+      options = { density: Math.min(5, Math.max(0.1, Math.round(d * 10) / 10)) };
+    } else if (e.strength) options = {};
+    out.push({ kind: e.kind, type: e.type, options });
+  }
+  return out;
+}
+
+export function hasLightning(list) {
+  return resolveEffects(list).some(e => e.kind === 'filter' && e.type === 'lightning');
+}
+
+/** What FXMaster shows on a scene now, as entries — for "Copy from scene". */
+export function readSceneEffects(scene) {
+  const out = [];
+  const take = (obj, kind) => {
+    for (const [key, info] of Object.entries(obj ?? {})) {
+      if (key.startsWith('-=') || key.startsWith('==') || !info?.type) continue;
+      out.push({ kind, type: info.type, options: foundry.utils.deepClone(info.options ?? {}) });
+    }
+  };
+  take(scene?.getFlag?.('fxmaster', 'effects'), 'particle');
+  take(scene?.getFlag?.('fxmaster', 'filters'), 'filter');
+  return out;
+}
 
 export async function applyWeather(scene, entries, moodId = null) {
   const api = fxApi();

@@ -1,11 +1,49 @@
+import { MODULE_ID, SETTING } from './constants.js';
+import { hasLightning } from './weather.js';
+
 /**
- * Room lights: POST to the mood's webhook URL (e.g. a Home Assistant webhook
- * trigger). Fire and forget — "no-cors", so it works for a server on another
- * origin; the response can't be read and isn't needed. No token is stored.
+ * Room light. The module sends what the mood wants — effect, color, brightness —
+ * to ONE webhook (module setting), e.g. a Home Assistant webhook automation made
+ * from the blueprint in this module's repo. Home Assistant picks the lights.
+ *
+ * Sent as a form (application/x-www-form-urlencoded) with "no-cors": a browser may
+ * send that to another server without CORS setup; Home Assistant reads it as
+ * trigger.data. Fire and forget: the answer can't be read and isn't needed.
+ *
+ * Fields: mood, name, tag, effect (off|steady|candle|fire|pulse), color (#rrggbb),
+ * brightness (1–100), lightning (1|0), transition (s); macros may add
+ * snapshot ("combat") or restore ("combat"|"session").
  */
-export function callLight(url) {
-  if (!url) return;
+
+export function webhookUrl() {
+  try { return String(game.settings.get(MODULE_ID, SETTING.WEBHOOK) ?? '').trim(); } catch (_) { return ''; }
+}
+
+function post(url, data) {
+  if (!url) return false;
   try {
-    fetch(url, { method: 'POST', mode: 'no-cors' }).catch(() => {});
-  } catch (_) { /* invalid URL */ }
+    const body = data ? new URLSearchParams(Object.entries(data).filter(([, v]) => v !== undefined && v !== null).map(([k, v]) => [k, String(v)])) : undefined;
+    fetch(url, { method: 'POST', mode: 'no-cors', body }).catch(() => {});
+    return true;
+  } catch (_) {
+    return false;  // invalid URL
+  }
+}
+
+export function sendRoom(data) {
+  return post(webhookUrl(), data);
+}
+
+export function roomPayload(mood, room = mood?.room) {
+  if (!room) return null;
+  return {
+    mood: mood?.id ?? '', name: mood?.name ?? '', tag: mood?.tag ?? '',
+    effect: room.effect, color: room.color, brightness: room.brightness,
+    lightning: hasLightning(mood?.weather) ? 1 : 0, transition: 3
+  };
+}
+
+/** Legacy: a mood with a webhook URL of its own. */
+export function callLight(url) {
+  post(url, null);
 }

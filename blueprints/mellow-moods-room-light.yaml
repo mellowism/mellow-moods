@@ -1,0 +1,273 @@
+blueprint:
+  name: Mellow Moods – room light
+  description: >-
+    Room light for Mellow Moods (Foundry VTT). Each mood sends an effect, a color and a
+    brightness to this webhook; this automation sets your lights.
+
+    Put the webhook URL in Foundry: Configure Settings → Mellow Moods → Room light webhook,
+    e.g. http://homeassistant.local:8123/api/webhook/mellow_moods
+
+    The first mood of a session saves how the lights were; Stop (no mood) puts them back.
+    WLED effects (Candle, Fire …) are used on lights that have them; other lights get the
+    color and brightness. Lightning in a mood's effects flashes the lights now and then.
+  domain: automation
+  source_url: https://github.com/mellowism/mellow-moods/blob/main/blueprints/mellow-moods-room-light.yaml
+  input:
+    webhook_id:
+      name: Webhook ID
+      description: The last part of the webhook URL you put in Foundry.
+      default: mellow_moods
+      selector:
+        text: {}
+    lights:
+      name: Lights
+      description: The lights around the table (ceiling, a strip behind the TV …).
+      selector:
+        entity:
+          domain: light
+          multiple: true
+    wled:
+      name: WLED
+      collapsed: true
+      input:
+        wled_speed:
+          name: WLED speed entities (optional)
+          description: The "Speed" number entities of WLED lights, so Candle and Fire flicker at a calm pace.
+          default: []
+          selector:
+            entity:
+              domain: number
+              multiple: true
+        wled_intensity:
+          name: WLED intensity entities (optional)
+          default: []
+          selector:
+            entity:
+              domain: number
+              multiple: true
+        effect_steady:
+          name: Steady effect name
+          default: Solid
+          selector:
+            text: {}
+        effect_candle:
+          name: Candle effect name
+          default: Candle Multi
+          selector:
+            text: {}
+        effect_fire:
+          name: Fire effect name
+          default: Fire Flicker
+          selector:
+            text: {}
+        effect_pulse:
+          name: Pulse effect name
+          default: Breathe
+          selector:
+            text: {}
+    lightning_flashes:
+      name: Lightning flashes
+      description: Flash the lights now and then while a mood with Lightning plays.
+      default: true
+      selector:
+        boolean: {}
+
+mode: restart
+
+triggers:
+  - trigger: webhook
+    webhook_id: !input webhook_id
+    allowed_methods: [POST, PUT]
+    local_only: true
+
+variables:
+  lights: !input lights
+  wled_speed: !input wled_speed
+  wled_intensity: !input wled_intensity
+  lightning_flashes: !input lightning_flashes
+  fx_names:
+    steady: !input effect_steady
+    candle: !input effect_candle
+    fire: !input effect_fire
+    pulse: !input effect_pulse
+  # WLED speed / intensity per effect (0–255; 128 = WLED's default).
+  fx_pace:
+    steady: [128, 128]
+    candle: [70, 40]
+    fire: [80, 50]
+    pulse: [128, 128]
+  p: >-
+    {% if trigger.json is defined and trigger.json is mapping %}{{ trigger.json }}
+    {% elif trigger.data is defined and trigger.data %}{{ dict(trigger.data) }}
+    {% else %}{{ {} }}{% endif %}
+  effect: "{{ p.get('effect', '') | string | lower }}"
+  restore: "{{ p.get('restore', '') | string | lower }}"
+  snapshot: "{{ p.get('snapshot', '') | string | lower }}"
+  color: "{{ p.get('color', '#ffd9a8') | string }}"
+  rgb: >-
+    {% set c = color if (color | length == 7 and color[0] == '#') else '#ffd9a8' %}
+    {{ [c[1:3] | int(255, 16), c[3:5] | int(217, 16), c[5:7] | int(168, 16)] }}
+  brightness: "{{ [[p.get('brightness', 60) | int(60), 1] | max, 100] | min }}"
+  transition: "{{ p.get('transition', 3) | float(3) }}"
+  lightning: "{{ lightning_flashes and (p.get('lightning', '0') | string) in ['1', 'true', 'True'] }}"
+  fx_name: "{{ fx_names.get(effect, '') }}"
+  fx_lights: >-
+    {% set ns = namespace(l=[]) %}
+    {% for e in lights %}{% if fx_name and fx_name in (state_attr(e, 'effect_list') or []) %}{% set ns.l = ns.l + [e] %}{% endif %}{% endfor %}
+    {{ ns.l }}
+  plain_lights: "{{ lights | reject('in', fx_lights) | list }}"
+  scenes: "{{ states.scene | map(attribute='entity_id') | list }}"
+  has_session: "{{ 'scene.mellow_moods_before_session' in scenes }}"
+  has_combat: "{{ 'scene.mellow_moods_before_combat' in scenes }}"
+
+actions:
+  - choose:
+      # ---- Put the lights back ----
+      - alias: Restore after combat
+        conditions: "{{ restore == 'combat' }}"
+        sequence:
+          - if: "{{ has_combat }}"
+            then:
+              - action: scene.turn_on
+                target:
+                  entity_id: scene.mellow_moods_before_combat
+                data:
+                  transition: 4
+              - action: scene.delete
+                target:
+                  entity_id: scene.mellow_moods_before_combat
+          - if: "{{ wled_speed | length > 0 or wled_intensity | length > 0 }}"
+            then:
+              - action: number.set_value
+                target:
+                  entity_id: "{{ wled_speed + wled_intensity }}"
+                data:
+                  value: 128
+                continue_on_error: true
+      - alias: Restore after the session
+        conditions: "{{ restore == 'session' }}"
+        sequence:
+          - if: "{{ has_session }}"
+            then:
+              - action: scene.turn_on
+                target:
+                  entity_id: scene.mellow_moods_before_session
+                data:
+                  transition: 3
+              - action: scene.delete
+                target:
+                  entity_id: scene.mellow_moods_before_session
+          - if: "{{ has_combat }}"
+            then:
+              - action: scene.delete
+                target:
+                  entity_id: scene.mellow_moods_before_combat
+          - if: "{{ wled_speed | length > 0 or wled_intensity | length > 0 }}"
+            then:
+              - action: number.set_value
+                target:
+                  entity_id: "{{ wled_speed + wled_intensity }}"
+                data:
+                  value: 128
+                continue_on_error: true
+    default:
+      # ---- A light state from a mood or a macro ----
+      - if: "{{ not has_session and lights | length > 0 }}"
+        then:
+          - action: scene.create
+            data:
+              scene_id: mellow_moods_before_session
+              snapshot_entities: "{{ lights }}"
+      - if: "{{ snapshot == 'combat' and not has_combat and lights | length > 0 }}"
+        then:
+          - action: scene.create
+            data:
+              scene_id: mellow_moods_before_combat
+              snapshot_entities: "{{ lights }}"
+      - choose:
+          - conditions: "{{ effect == 'off' }}"
+            sequence:
+              - action: light.turn_off
+                target:
+                  entity_id: "{{ lights }}"
+                data:
+                  transition: "{{ transition }}"
+          - conditions: "{{ effect in ['steady', 'candle', 'fire', 'pulse'] }}"
+            sequence:
+              - if: "{{ fx_lights | length > 0 }}"
+                then:
+                  - action: light.turn_on
+                    target:
+                      entity_id: "{{ fx_lights }}"
+                    data:
+                      rgb_color: "{{ rgb }}"
+                      brightness_pct: "{{ brightness }}"
+                      effect: "{{ fx_name }}"
+                      transition: "{{ transition }}"
+              - if: "{{ plain_lights | length > 0 }}"
+                then:
+                  - action: light.turn_on
+                    target:
+                      entity_id: "{{ plain_lights }}"
+                    data:
+                      rgb_color: "{{ rgb }}"
+                      brightness_pct: "{{ brightness }}"
+                      transition: "{{ transition }}"
+              - if: "{{ wled_speed | length > 0 }}"
+                then:
+                  - action: number.set_value
+                    target:
+                      entity_id: "{{ wled_speed }}"
+                    data:
+                      value: "{{ fx_pace[effect][0] }}"
+                    continue_on_error: true
+              - if: "{{ wled_intensity | length > 0 }}"
+                then:
+                  - action: number.set_value
+                    target:
+                      entity_id: "{{ wled_intensity }}"
+                    data:
+                      value: "{{ fx_pace[effect][1] }}"
+                    continue_on_error: true
+      # ---- Lightning: a double flash every 45–75 s until the next call (mode: restart) ----
+      - if: "{{ lightning and effect != 'off' and lights | length > 0 }}"
+        then:
+          - repeat:
+              while: "{{ lights | select('is_state', 'on') | list | length > 0 }}"
+              sequence:
+                - delay:
+                    seconds: "{{ range(45, 76) | random }}"
+                - action: scene.create
+                  data:
+                    scene_id: mellow_moods_flash
+                    snapshot_entities: "{{ lights }}"
+                - action: light.turn_on
+                  target:
+                    entity_id: "{{ lights }}"
+                  data:
+                    rgb_color: [255, 255, 255]
+                    brightness_pct: 100
+                    transition: 0
+                - delay:
+                    milliseconds: 120
+                - action: light.turn_on
+                  target:
+                    entity_id: "{{ lights }}"
+                  data:
+                    brightness_pct: 5
+                    transition: 0
+                - delay:
+                    milliseconds: 90
+                - action: light.turn_on
+                  target:
+                    entity_id: "{{ lights }}"
+                  data:
+                    brightness_pct: 100
+                    transition: 0
+                - delay:
+                    milliseconds: 180
+                - action: scene.turn_on
+                  target:
+                    entity_id: scene.mellow_moods_flash
+                  data:
+                    transition: 1

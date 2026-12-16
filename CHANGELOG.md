@@ -2,6 +2,17 @@
 
 All notable changes to Mellow Moods are documented here.
 
+## [0.3.0] — 2026-12-16
+
+### Added
+- **Moods tab** in the sidebar (GM only), replacing the Moods… window: the list, **This scene**, and an editor for the selected mood with Save, try (▶), Copy and Delete. **New from what's playing** starts a mood from the current sound.
+- **Sounds** (was "layers"): volume per sound, and **Random** mode, which plays a sound once every few seconds instead of looping. **Copy what's playing**.
+- **Effects** (was "weather"): every FXMaster particle and filter, grouped as in FXMaster, at Light / Medium / Heavy. **Copy from scene** saves what FXMaster shows under a name; saved effects can be used in any mood and travel with Export.
+- **Room light**: effect (Off, Steady, Candle, Fire, Pulse), color and brightness, sent to one webhook (module setting). A Home Assistant blueprint is in `blueprints/`. `api.light()` lets combat macros use the same lights.
+
+### Changed
+- Moods files from 0.2: a weather entry with only a density becomes a strength; a mood's own `light` URL still works.
+
 ## [0.2.0] — 2026-12-16
 
 ### Added

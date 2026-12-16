@@ -1,15 +1,16 @@
 import { MODULE_ID, t } from './constants.js';
-import { getMoods, mergeMoods } from './store.js';
+import { getMoods, mergeMoods, getLibrary, mergeLibrary } from './store.js';
 
-/** Download all moods as moods.json — for backup or to share. */
+/** Download all moods (and the saved effects they can use) as moods.json — for backup or to share. */
 export function exportMoods() {
-  const data = { module: MODULE_ID, version: game.modules.get(MODULE_ID)?.version ?? '', moods: getMoods() };
+  const data = { module: MODULE_ID, version: game.modules.get(MODULE_ID)?.version ?? '', moods: getMoods(), library: getLibrary() };
   foundry.utils.saveDataToFile(JSON.stringify(data, null, 2), 'application/json', 'moods.json');
 }
 
 /**
  * Read a moods file. Accepts { moods: [...] } (what Export writes) or a bare array.
  * Moods with an id that already exists replace it; the rest are added.
+ * Saved effects in the file ({ library: [...] }) are merged the same way, by key.
  */
 export async function importMoods() {
   const file = await foundry.applications.api.DialogV2.prompt({
@@ -32,6 +33,7 @@ export async function importMoods() {
     ui.notifications.error(t('Import.Bad'));
     return;
   }
+  if (Array.isArray(parsed?.library)) await mergeLibrary(parsed.library);
   const { added, replaced } = await mergeMoods(list);
   ui.notifications.info(t('Import.Done', { added, replaced }));
 }

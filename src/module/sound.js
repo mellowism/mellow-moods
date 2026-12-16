@@ -6,6 +6,8 @@
  * - A mood's own music stops whenever the mood changes. If the new mood has
  *   music, all other music stops; if not, other music (e.g. combat) plays on.
  * - What already plays and is wanted again is left alone, so it doesn't restart.
+ * - Sounds in "loop" mode play from their playlist; a volume set in the mood is
+ *   written to the sound. "random" sounds are not played here (see random.js).
  * Fades come from the playlists' own fade setting.
  */
 
@@ -36,7 +38,8 @@ export async function applySound(next, prev, missing, keep = null) {
   const layers = [];
   for (const l of next?.layers ?? []) {
     const found = findLayer(l);
-    if (found) layers.push(found); else missing.push(`${l.playlist} › ${l.sound}`);
+    if (!found) { missing.push(`${l.playlist} › ${l.sound}`); continue; }
+    if (l.mode !== 'random') layers.push({ ...found, volume: l.volume });
   }
   const keepSounds = new Set(layers.map(l => l.sound.id));
 
@@ -59,7 +62,7 @@ export async function applySound(next, prev, missing, keep = null) {
       const p = findPlaylist(name);
       if (p && p.id !== keepId && isPlaying(p)) await p.stopAll();
     }
-    for (const l of prev.layers) {
+    for (const l of prev.layers.filter(x => x.mode !== 'random')) {
       const found = findLayer(l);
       if (found?.sound.playing && found.playlist.id !== keepId) await found.playlist.stopSound(found.sound);
     }
@@ -67,5 +70,8 @@ export async function applySound(next, prev, missing, keep = null) {
 
   if (amb && !isPlaying(amb)) await amb.playAll();
   if (mus && !isPlaying(mus)) await mus.playAll();
-  for (const { playlist, sound } of layers) if (!sound.playing) await playlist.playSound(sound);
+  for (const { playlist, sound, volume } of layers) {
+    if (volume !== null && volume !== undefined && Math.abs((sound.volume ?? 0) - volume) > 0.001) await sound.update({ volume });
+    if (!sound.playing) await playlist.playSound(sound);
+  }
 }
