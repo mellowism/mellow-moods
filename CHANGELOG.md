@@ -1,6 +1,11 @@
 # Changelog
 
-All notable changes to Foundry Moods are documented here.
+All notable changes to Mellow Moods are documented here.
+
+## [0.1.1] — 2026-12-16
+
+### Changed
+New name before anyone installed it: **Mellow Moods**, id `mellow-moods`, repo `github.com/mellowism/mellow-moods`. API: `game.modules.get("mellow-moods").api`, hook `mellow-moods.applied`.
 
 ## [0.1.0] — 2026-12-16
 

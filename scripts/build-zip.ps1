@@ -3,7 +3,7 @@
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
-$zip = Join-Path $root 'foundry-moods.zip'
+$zip = Join-Path $root 'mellow-moods.zip'
 
 if (Test-Path $zip) { Remove-Item $zip -Force }
 

@@ -6,14 +6,14 @@ import { importMoods, exportMoods } from './io.js';
 import { createMacros } from './macros.js';
 
 /**
- * Settings → Foundry Moods → Moods… : the list of moods, ▶ to play one,
+ * Settings → Mellow Moods → Moods… : the list of moods, ▶ to play one,
  * Stop for no mood, Import / Export / Macros. (Editing comes in a later version;
  * until then moods come from a file.)
  */
 export class MoodManager extends foundry.applications.api.ApplicationV2 {
   static DEFAULT_OPTIONS = {
-    id: 'foundry-moods-manager',
-    classes: ['foundry-moods'],
+    id: 'mellow-moods-manager',
+    classes: ['mellow-moods'],
     window: { title: 'MOODS.Manager.Title', icon: 'fas fa-masks-theater', resizable: true },
     position: { width: 440, height: 'auto' },
     actions: {
@@ -77,18 +77,18 @@ export class MoodManager extends foundry.applications.api.ApplicationV2 {
 
 // Injected from the versioned bundle, so a CDN can't serve a stale stylesheet.
 const CSS = `
-.foundry-moods .fm-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
-.foundry-moods .fm-row { display: flex; align-items: center; gap: 10px; padding: 4px 6px; border-radius: 4px; border: 1px solid transparent; }
-.foundry-moods .fm-row.active { border-color: var(--color-warm-2, #ff6400); background: rgba(255, 100, 0, 0.08); }
-.foundry-moods .fm-row img, .foundry-moods .fm-noimg { width: 36px; height: 36px; flex: 0 0 36px; border: 0; object-fit: contain; }
-.foundry-moods .fm-noimg { display: flex; align-items: center; justify-content: center; font-size: 20px; opacity: 0.5; }
-.foundry-moods .fm-text { flex: 1; display: flex; flex-direction: column; min-width: 0; }
-.foundry-moods .fm-text strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.foundry-moods .fm-text span { opacity: 0.7; font-size: var(--font-size-12, 12px); }
-.foundry-moods .fm-row button { flex: 0 0 32px; width: 32px; }
-.foundry-moods .fm-empty { opacity: 0.8; }
-.foundry-moods .fm-footer { display: flex; gap: 6px; margin-top: 10px; }
-.foundry-moods .fm-footer button { flex: 1; white-space: nowrap; }
+.mellow-moods .fm-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.mellow-moods .fm-row { display: flex; align-items: center; gap: 10px; padding: 4px 6px; border-radius: 4px; border: 1px solid transparent; }
+.mellow-moods .fm-row.active { border-color: var(--color-warm-2, #ff6400); background: rgba(255, 100, 0, 0.08); }
+.mellow-moods .fm-row img, .mellow-moods .fm-noimg { width: 36px; height: 36px; flex: 0 0 36px; border: 0; object-fit: contain; }
+.mellow-moods .fm-noimg { display: flex; align-items: center; justify-content: center; font-size: 20px; opacity: 0.5; }
+.mellow-moods .fm-text { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.mellow-moods .fm-text strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mellow-moods .fm-text span { opacity: 0.7; font-size: var(--font-size-12, 12px); }
+.mellow-moods .fm-row button { flex: 0 0 32px; width: 32px; }
+.mellow-moods .fm-empty { opacity: 0.8; }
+.mellow-moods .fm-footer { display: flex; gap: 6px; margin-top: 10px; }
+.mellow-moods .fm-footer button { flex: 1; white-space: nowrap; }
 `;
 
 function injectCss() {

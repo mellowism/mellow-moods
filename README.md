@@ -1,4 +1,4 @@
-# Foundry Moods
+# Mellow Moods
 
 One click sets the mood of the room: **ambience, music, sound layers, room lights, weather and scene darkness** together.
 
@@ -22,18 +22,18 @@ Pressing the same mood again restarts nothing.
 Add-on Modules → Install Module → paste the manifest URL:
 
 ```
-https://raw.githubusercontent.com/mellowism/foundry-moods/main/module.json
+https://raw.githubusercontent.com/mellowism/mellow-moods/main/module.json
 ```
 
 ## Use
 
-**Settings → Foundry Moods → Moods…** lists your moods: ▶ plays one, **Stop** = no mood, **Import / Export** a moods file, **Macros** makes one macro per mood (moods that already have a macro calling them are skipped).
+**Settings → Mellow Moods → Moods…** lists your moods: ▶ plays one, **Stop** = no mood, **Import / Export** a moods file, **Macros** makes one macro per mood (moods that already have a macro calling them are skipped).
 
 From a macro:
 
 ```js
-game.modules.get("foundry-moods").api.mood("cave");   // switch
-game.modules.get("foundry-moods").api.mood(null);     // no mood
+game.modules.get("mellow-moods").api.mood("cave");   // switch
+game.modules.get("mellow-moods").api.mood(null);     // no mood
 ```
 
 Only a GM can change the mood.
@@ -76,7 +76,7 @@ Playlists and sounds are referenced by name, so a moods file works in another wo
 
 ## API
 
-`game.modules.get("foundry-moods").api`
+`game.modules.get("mellow-moods").api`
 
 | | |
 |---|---|
@@ -85,7 +85,7 @@ Playlists and sounds are referenced by name, so a moods file works in another wo
 | `list()` / `get(id)` | All moods / one mood |
 | `open()` | Open the Moods window |
 
-Hook: `foundry-moods.applied` `(next, prev)` after every switch.
+Hook: `mellow-moods.applied` `(next, prev)` after every switch.
 
 ## License
 

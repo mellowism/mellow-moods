@@ -4,16 +4,16 @@ import { mood } from './engine.js';
 import { MoodManager } from './manager.js';
 
 /**
- * Foundry Moods — one click sets the mood: ambience, music, sound layers,
+ * Mellow Moods — one click sets the mood: ambience, music, sound layers,
  * room lights (webhook), weather (FXMaster) and scene darkness.
  *
- * API: game.modules.get("foundry-moods").api
+ * API: game.modules.get("mellow-moods").api
  *   .mood(id)       switch to a mood; .mood(null) = no mood   (GM only)
  *   .current()      the active mood, or null
  *   .list()         all moods
  *   .get(id)        one mood
  *   .open()         open the Moods window
- * Hook: "foundry-moods.applied" (next, prev) after every switch.
+ * Hook: "mellow-moods.applied" (next, prev) after every switch.
  */
 
 Hooks.once('init', () => {

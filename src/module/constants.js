@@ -1,4 +1,4 @@
-export const MODULE_ID = 'foundry-moods';
+export const MODULE_ID = 'mellow-moods';
 
 export const SETTING = {
   MOODS: 'moods',     // { list: Mood[] }
