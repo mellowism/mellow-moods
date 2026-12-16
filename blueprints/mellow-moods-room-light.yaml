@@ -12,6 +12,9 @@ blueprint:
     color and brightness. Lightning in a mood's effects flashes the lights now and then.
   domain: automation
   source_url: https://github.com/mellowism/mellow-moods/blob/main/blueprints/mellow-moods-room-light.yaml
+  author: Mellow DM
+  homeassistant:
+    min_version: "2024.10.0"
   input:
     webhook_id:
       name: Webhook ID
