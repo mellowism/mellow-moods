@@ -16,6 +16,8 @@
   "MOODS.Macros.Folder": "Moods",
   "MOODS.Macros.Name": "Mood: {name}",
   "MOODS.Macros.Done": "Macros: {created} created, {kept} already there.",
+  "MOODS.Scene.Mood": "Mood",
+  "MOODS.Scene.None": "None",
   "MOODS.Notify.GmOnly": "Only a GM can change the mood.",
   "MOODS.Notify.Unknown": "No mood with id \"{id}\".",
   "MOODS.Notify.Applied": "Mood: {name}",

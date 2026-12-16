@@ -25,8 +25,10 @@ export function findLayer(layer) {
  * @param {object|null} next     the mood to start, or null for "no mood"
  * @param {object|null} prev     the mood that was active
  * @param {string[]} missing     collects names that could not be found
+ * @param {object|string|null} keep  a playlist never to stop (the scene's own)
  */
-export async function applySound(next, prev, missing) {
+export async function applySound(next, prev, missing, keep = null) {
+  const keepId = keep?.id ?? keep ?? null;
   const amb = findPlaylist(next?.ambience);
   if (next?.ambience && !amb) missing.push(next.ambience);
   const mus = findPlaylist(next?.music);
@@ -40,26 +42,26 @@ export async function applySound(next, prev, missing) {
 
   if (next) {
     for (const p of game.playlists) {
-      if (p.channel !== 'environment' || p === amb || !isPlaying(p)) continue;
+      if (p.channel !== 'environment' || p === amb || p.id === keepId || !isPlaying(p)) continue;
       const keep = p.sounds.some(s => s.playing && keepSounds.has(s.id));
       if (!keep) { await p.stopAll(); continue; }
       for (const s of p.sounds) if (s.playing && !keepSounds.has(s.id)) await p.stopSound(s);
     }
     if (mus) {
-      for (const p of game.playlists) if (p.channel === 'music' && p !== mus && isPlaying(p)) await p.stopAll();
+      for (const p of game.playlists) if (p.channel === 'music' && p !== mus && p.id !== keepId && isPlaying(p)) await p.stopAll();
     } else {
       const prevMusic = findPlaylist(prev?.music);
-      if (prevMusic && isPlaying(prevMusic)) await prevMusic.stopAll();
+      if (prevMusic && prevMusic.id !== keepId && isPlaying(prevMusic)) await prevMusic.stopAll();
     }
   } else if (prev) {
     // No mood: stop only what the previous mood started.
     for (const name of [prev.ambience, prev.music]) {
       const p = findPlaylist(name);
-      if (p && isPlaying(p)) await p.stopAll();
+      if (p && p.id !== keepId && isPlaying(p)) await p.stopAll();
     }
     for (const l of prev.layers) {
       const found = findLayer(l);
-      if (found?.sound.playing) await found.playlist.stopSound(found.sound);
+      if (found?.sound.playing && found.playlist.id !== keepId) await found.playlist.stopSound(found.sound);
     }
   }
 

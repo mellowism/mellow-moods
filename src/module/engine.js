@@ -1,4 +1,4 @@
-import { MODULE_ID, t } from './constants.js';
+import { MODULE_ID, FLAG, t } from './constants.js';
 import { getMood, getActiveId, setActiveId } from './store.js';
 import { applySound } from './sound.js';
 import { applyWeather } from './weather.js';
@@ -14,6 +14,7 @@ import { callLight } from './light.js';
  *
  * Weather and darkness go to the active scene (what the players see), or the
  * viewed scene when none is active; pass { scene } to choose another.
+ * { keep } is a playlist that must not be stopped (the scene's own).
  */
 
 let queue = Promise.resolve();
@@ -32,7 +33,7 @@ async function step(name, fn) {
   }
 }
 
-async function applyMood(id, { scene = null, quiet = false } = {}) {
+async function applyMood(id, { scene = null, quiet = false, keep = null } = {}) {
   if (!game.user?.isGM) {
     ui.notifications.warn(t('Notify.GmOnly'));
     return null;
@@ -46,11 +47,12 @@ async function applyMood(id, { scene = null, quiet = false } = {}) {
   const target = scene ?? game.scenes?.active ?? canvas?.scene ?? null;
   const missing = [];
 
-  await step('sound', () => applySound(next, prev, missing));
+  await step('sound', () => applySound(next, prev, missing, keep));
   if (next?.light) callLight(next.light);
-  // Same mood again: keep its weather running instead of restarting it.
-  const sameMood = !!next && next.id === prev?.id;
-  if (!sameMood) await step('weather', () => applyWeather(target, next?.weather ?? []));
+  // Same mood again on the same scene: keep its weather instead of restarting it.
+  const fx = target?.getFlag?.(MODULE_ID, FLAG.FX);
+  const keepWeather = !!next && next.id === prev?.id && fx?.mood === next.id;
+  if (!keepWeather) await step('weather', () => applyWeather(target, next?.weather ?? [], next?.id ?? null));
   await step('darkness', () => applyDarkness(target, next?.darkness ?? null));
   await step('save', () => setActiveId(next?.id ?? null));
 

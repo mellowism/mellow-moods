@@ -18,7 +18,7 @@ export function hasWeather() {
 
 const EMPTY = { particles: [], filters: [] };
 
-export async function applyWeather(scene, entries) {
+export async function applyWeather(scene, entries, moodId = null) {
   const api = fxApi();
   if (!api || !scene) return;
   const old = scene.getFlag(MODULE_ID, FLAG.FX) ?? EMPTY;
@@ -43,5 +43,5 @@ export async function applyWeather(scene, entries) {
   }
 
   const hasNew = ids.particles.length + ids.filters.length > 0;
-  if (hadOld || hasNew) await scene.setFlag(MODULE_ID, FLAG.FX, ids);
+  if (hadOld || hasNew) await scene.setFlag(MODULE_ID, FLAG.FX, { ...ids, mood: moodId });
 }

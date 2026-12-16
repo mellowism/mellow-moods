@@ -2,6 +2,16 @@
 
 All notable changes to Mellow Moods are documented here.
 
+## [0.2.0] — 2026-12-16
+
+### Added
+- **Mood per scene.** Scene Config → Ambience gets a **Mood** field. Activating the scene starts its mood; a scene without a mood ends the active one, so its sound, weather and darkness don't linger. The scene's own playlist is never stopped.
+- Works with Foundry Table Mode (0.27.4+): the mood waits until Table Mode has stopped the old audio.
+- `api.sceneMood(scene)` — id of the mood set on a scene.
+
+### Fixed
+- The same mood on another scene now starts its weather there too.
+
 ## [0.1.1] — 2026-12-16
 
 ### Changed

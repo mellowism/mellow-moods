@@ -2,6 +2,7 @@ import { MODULE_ID, SETTING } from './constants.js';
 import { getMoods, getMood, getActiveId } from './store.js';
 import { mood } from './engine.js';
 import { MoodManager } from './manager.js';
+import { registerSceneHooks, sceneMoodId } from './scene.js';
 
 /**
  * Mellow Moods — one click sets the mood: ambience, music, sound layers,
@@ -13,6 +14,7 @@ import { MoodManager } from './manager.js';
  *   .list()         all moods
  *   .get(id)        one mood
  *   .open()         open the Moods window
+ *   .sceneMood(s)   id of the mood set on a scene, or null
  * Hook: "mellow-moods.applied" (next, prev) after every switch.
  */
 
@@ -40,7 +42,9 @@ Hooks.once('init', () => {
       current: () => getMood(getActiveId()),
       list: () => getMoods(),
       get: (id) => getMood(id),
-      open: () => new MoodManager().render(true)
+      open: () => new MoodManager().render(true),
+      sceneMood: (scene) => sceneMoodId(scene ?? game.scenes?.active)
     };
   }
+  registerSceneHooks();
 });

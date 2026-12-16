@@ -7,7 +7,8 @@ export const SETTING = {
 
 export const FLAG = {
   FX: 'fx',                       // scene: FXMaster effect ids this module started
-  BASE_DARKNESS: 'baseDarkness'   // scene: darkness before the first mood changed it
+  BASE_DARKNESS: 'baseDarkness',  // scene: darkness before the first mood changed it
+  SCENE_MOOD: 'mood'              // scene: id of the mood that starts with the scene
 };
 
 /** How long scene darkness takes to change (ms). */

@@ -17,6 +17,12 @@ Press a mood (macro, hotbar, Stream Deck, or ▶ in the Moods window) and it:
 
 Pressing the same mood again restarts nothing.
 
+## A mood per scene
+
+**Scene Config → Ambience → Mood.** When the scene is activated, its mood starts. A scene without a mood ends the active one. The scene's own playlist keeps playing.
+
+With [Foundry Table Mode](https://github.com/mellowism/foundry-table-mode) (0.27.4+) the mood starts after Table Mode has stopped the old audio.
+
 ## Install
 
 Add-on Modules → Install Module → paste the manifest URL:
@@ -84,6 +90,7 @@ Playlists and sounds are referenced by name, so a moods file works in another wo
 | `current()` | The active mood, or `null` |
 | `list()` / `get(id)` | All moods / one mood |
 | `open()` | Open the Moods window |
+| `sceneMood(scene)` | Id of the mood set on a scene (default: the active scene), or `null` |
 
 Hook: `mellow-moods.applied` `(next, prev)` after every switch.
 
