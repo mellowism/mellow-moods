@@ -2,6 +2,14 @@
 
 All notable changes to Mellow Moods are documented here.
 
+## [0.4.1] — 2026-12-16
+
+### Fixed
+- **Stop** always tells the room light to go back to normal — also after a mood without room light — so lightning flashes in Home Assistant stop too.
+
+### Changed
+- Blueprint: Stop sets a **normal light** (2700 K, 80 % by default; *After Stop* in the automation), or the lights as they were before the first mood if you choose that. Before, a session that started with the lights off ended with them off. Re-import the blueprint to get it.
+
 ## [0.4.0] — 2026-12-16
 
 ### Added

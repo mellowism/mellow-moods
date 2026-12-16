@@ -7,7 +7,8 @@ blueprint:
     Put the webhook URL in Foundry: Configure Settings → Mellow Moods → Room light webhook,
     e.g. http://homeassistant.local:8123/api/webhook/mellow_moods
 
-    The first mood of a session saves how the lights were; Stop (no mood) puts them back.
+    Stop (no mood) sets the normal light (2700 K by default), or puts the lights back the way
+    they were before the first mood — your choice below.
     WLED effects (Candle, Fire …) are used on lights that have them; other lights get the
     color and brightness. Lightning in a mood's effects flashes the lights now and then;
     a flash call (Mellow Moods' api.flash, or a sound set to flash) flashes once and
@@ -70,6 +71,37 @@ blueprint:
           default: Breathe
           selector:
             text: {}
+    after_stop:
+      name: After Stop
+      collapsed: true
+      input:
+        stop_light:
+          name: Lights after Stop
+          default: normal
+          selector:
+            select:
+              options:
+                - label: Normal light (below)
+                  value: normal
+                - label: As they were before the first mood
+                  value: before
+        normal_kelvin:
+          name: Normal light color temperature
+          default: 2700
+          selector:
+            number:
+              min: 2000
+              max: 6500
+              step: 100
+              unit_of_measurement: K
+        normal_brightness:
+          name: Normal light brightness
+          default: 80
+          selector:
+            number:
+              min: 1
+              max: 100
+              unit_of_measurement: "%"
     lightning_flashes:
       name: Lightning flashes
       description: Flash the lights now and then while a mood with Lightning plays.
@@ -90,6 +122,9 @@ variables:
   wled_speed: !input wled_speed
   wled_intensity: !input wled_intensity
   lightning_flashes: !input lightning_flashes
+  stop_light: !input stop_light
+  normal_kelvin: !input normal_kelvin
+  normal_brightness: !input normal_brightness
   fx_names:
     steady: !input effect_steady
     candle: !input effect_candle
@@ -122,6 +157,10 @@ variables:
     {% for e in lights %}{% if fx_name and fx_name in (state_attr(e, 'effect_list') or []) %}{% set ns.l = ns.l + [e] %}{% endif %}{% endfor %}
     {{ ns.l }}
   plain_lights: "{{ lights | reject('in', fx_lights) | list }}"
+  steady_lights: >-
+    {% set ns = namespace(l=[]) %}
+    {% for e in lights %}{% if fx_names.steady in (state_attr(e, 'effect_list') or []) %}{% set ns.l = ns.l + [e] %}{% endif %}{% endfor %}
+    {{ ns.l }}
   scenes: "{{ states.scene | map(attribute='entity_id') | list }}"
   has_session: "{{ 'scene.mellow_moods_before_session' in scenes }}"
   has_combat: "{{ 'scene.mellow_moods_before_combat' in scenes }}"
@@ -150,16 +189,33 @@ actions:
                 data:
                   value: 128
                 continue_on_error: true
-      - alias: Restore after the session
+      - alias: Back to normal after the session (Stop)
         conditions: "{{ restore == 'session' }}"
         sequence:
-          - if: "{{ has_session }}"
+          - if: "{{ stop_light == 'before' and has_session }}"
             then:
               - action: scene.turn_on
                 target:
                   entity_id: scene.mellow_moods_before_session
                 data:
                   transition: 3
+            else:
+              - if: "{{ steady_lights | length > 0 }}"
+                then:
+                  - action: light.turn_on
+                    target:
+                      entity_id: "{{ steady_lights }}"
+                    data:
+                      effect: "{{ fx_names.steady }}"
+              - action: light.turn_on
+                target:
+                  entity_id: "{{ lights }}"
+                data:
+                  color_temp_kelvin: "{{ normal_kelvin }}"
+                  brightness_pct: "{{ normal_brightness }}"
+                  transition: 3
+          - if: "{{ has_session }}"
+            then:
               - action: scene.delete
                 target:
                   entity_id: scene.mellow_moods_before_session

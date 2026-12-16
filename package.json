@@ -1,6 +1,6 @@
 {
   "name": "mellow-moods",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Foundry VTT module: one click sets the mood of a scene: ambience, music, sound layers, room lights, weather and darkness.",
   "private": true,
   "type": "module",

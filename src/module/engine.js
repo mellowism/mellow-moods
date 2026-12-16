@@ -57,7 +57,9 @@ async function applyMood(id, { scene = null, quiet = false, keep = null, keepRoo
   await step('sound', () => applySound(next, prev, missing, keep));
   step('random', () => (next ? startRandom(next.layers) : stopRandom()));
   if (next?.room) sendRoom(roomPayload(next));
-  else if (!next && prev?.room && !keepRoom) sendRoom({ restore: 'session' });
+  // Stop: the room light always goes back to normal (also after a mood without room light,
+  // so a lightning loop in Home Assistant ends too).
+  else if (!next && !keepRoom) sendRoom({ restore: 'session' });
   if (next?.light) callLight(next.light);
   // Same mood again on the same scene: keep its weather instead of restarting it.
   const fx = target?.getFlag?.(MODULE_ID, FLAG.FX);

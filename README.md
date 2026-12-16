@@ -41,7 +41,7 @@ Moods send their room light to **one** webhook: *Configure Settings → Mellow M
 2. Make an automation from it and pick your lights (ceiling, a strip behind the TV …). WLED lights get real Candle and Fire effects; other lights get the color and brightness.
 3. Put `http://<your home assistant>:8123/api/webhook/mellow_moods` in the module setting.
 
-The first mood of a session saves how the lights were; **Stop** puts them back. A mood with FXMaster's Lightning also flashes the room now and then.
+**Stop** sets a normal light (2700 K by default) — or, if you choose so in the automation, the lights as they were before the first mood. A mood with FXMaster's Lightning also flashes the room now and then.
 
 The webhook gets a form post (`mood, name, tag, effect, color, brightness, lightning, transition`), so Node-RED, Homey or anything else that takes a webhook can use it too.
 
