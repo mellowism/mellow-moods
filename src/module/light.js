@@ -1,5 +1,6 @@
 import { MODULE_ID, SETTING } from './constants.js';
 import { hasLightning } from './weather.js';
+import { getMood, getActiveId } from './store.js';
 
 /**
  * Room light. The module sends what the mood wants — effect, color, brightness —
@@ -46,4 +47,17 @@ export function roomPayload(mood, room = mood?.room) {
 /** Legacy: a mood with a webhook URL of its own. */
 export function callLight(url) {
   post(url, null);
+}
+
+/**
+ * Settings → Test: a short orange pulse to the URL in the field (saved or not),
+ * then the lights go back — to the running mood's light, or to how they were.
+ */
+export function testWebhook(url) {
+  if (!post(url, { mood: 'test', name: 'Test', effect: 'pulse', color: '#ff9a3c', brightness: 80, transition: 1 })) return false;
+  setTimeout(() => {
+    const active = getMood(getActiveId());
+    post(url, active?.room ? roomPayload(active) : { restore: 'session' });
+  }, 5000);
+  return true;
 }

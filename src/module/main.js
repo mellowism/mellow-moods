@@ -3,7 +3,8 @@ import { getMoods, getMood, getActiveId } from './store.js';
 import { mood } from './engine.js';
 import { MoodsTab, registerTab } from './tab.js';
 import { registerSceneHooks, sceneMoodId } from './scene.js';
-import { sendRoom } from './light.js';
+import { sendRoom, testWebhook } from './light.js';
+import { t } from './constants.js';
 import { startRandom } from './random.js';
 
 /**
@@ -67,4 +68,24 @@ Hooks.once('ready', () => {
 
 Hooks.on('updateScene', (scene, change) => {
   if (change?.active === true || foundry.utils.hasProperty(change, `flags.${MODULE_ID}`)) MoodsTab.refresh();
+});
+
+// Configure Settings: a Test button next to the room-light webhook.
+Hooks.on('renderSettingsConfig', (_app, html) => {
+  const root = html instanceof HTMLElement ? html : html?.[0];
+  const input = root?.querySelector(`[name="${MODULE_ID}.${SETTING.WEBHOOK}"]`);
+  if (!input || input.parentElement?.querySelector('.mm-test')) return;
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'mm-test';
+  button.style.flex = '0 0 auto';
+  button.style.width = 'auto';
+  button.innerHTML = `<i class="fa-solid fa-lightbulb"></i> ${t('Settings.Webhook.Test')}`;
+  button.addEventListener('click', (ev) => {
+    ev.preventDefault();
+    const url = input.value.trim();
+    if (!url) return ui.notifications.warn(t('Settings.Webhook.Empty'));
+    if (testWebhook(url)) ui.notifications.info(t('Settings.Webhook.Sent'));
+  });
+  input.after(button);
 });

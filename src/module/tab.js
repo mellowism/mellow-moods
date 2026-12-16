@@ -32,7 +32,7 @@ export class MoodsTab extends AbstractSidebarTab {
       copyPlaying: MoodsTab.#onCopyPlaying, addSound: MoodsTab.#noop, removeSound: MoodsTab.#onRemoveSound, soundMode: MoodsTab.#onSoundMode,
       togglePicker: MoodsTab.#onTogglePicker, toggleEffect: MoodsTab.#onToggleEffect, removeEffect: MoodsTab.#onRemoveEffect,
       strength: MoodsTab.#onStrength, copyScene: MoodsTab.#onCopyScene, confirmCopy: MoodsTab.#onConfirmCopy, cancelCopy: MoodsTab.#onCancelCopy,
-      roomEffect: MoodsTab.#onRoomEffect, testLight: MoodsTab.#onTestLight, pickImg: MoodsTab.#onPickImg,
+      roomEffect: MoodsTab.#onRoomEffect, dropLegacy: MoodsTab.#onDropLegacy, testLight: MoodsTab.#onTestLight, pickImg: MoodsTab.#onPickImg,
       save: MoodsTab.#onSave, tryDraft: MoodsTab.#onTry, copyMood: MoodsTab.#onCopyMood, deleteMood: MoodsTab.#onDelete
     }
   };
@@ -96,7 +96,9 @@ export class MoodsTab extends AbstractSidebarTab {
           ${m.img ? `<img src="${esc(m.img)}" alt="">` : '<i class="mm-noimg fa-solid fa-masks-theater"></i>'}
           <span class="mm-text"><strong>${esc(m.name)}${m.id === active ? ` <em>${t('Tab.Playing')}</em>` : ''}</strong><span>${esc(summary(m))}</span></span>
         </button>
-        <button type="button" class="mm-icon" data-action="play" data-id="${esc(m.id)}" aria-label="${esc(t('Manager.Play'))} ${esc(m.name)}"><i class="fa-solid fa-play"></i></button>
+        ${m.id === active
+          ? `<button type="button" class="mm-icon mm-running" data-action="stop" data-tooltip="${esc(t('Manager.Stop'))}" aria-label="${esc(t('Manager.Stop'))} ${esc(m.name)}"><i class="fa-solid fa-stop"></i></button>`
+          : `<button type="button" class="mm-icon" data-action="play" data-id="${esc(m.id)}" aria-label="${esc(t('Manager.Play'))} ${esc(m.name)}"><i class="fa-solid fa-play"></i></button>`}
       </li>`).join('');
     return `
       ${moods.length ? `<ul class="mm-list">${rows}</ul>` : `<p class="mm-empty">${t('Manager.Empty')}</p>`}
@@ -104,7 +106,7 @@ export class MoodsTab extends AbstractSidebarTab {
         <button type="button" data-action="newMood" data-tooltip="${esc(t('Tab.NewFromPlaying'))}"><i class="fa-solid fa-plus"></i> ${t('Tab.New')}</button>
         <button type="button" class="mm-icon" data-action="importMoods" data-tooltip="${esc(t('Manager.Import'))}" aria-label="${esc(t('Manager.Import'))}"><i class="fa-solid fa-file-import"></i></button>
         <button type="button" class="mm-icon" data-action="exportMoods" data-tooltip="${esc(t('Manager.Export'))}" aria-label="${esc(t('Manager.Export'))}"><i class="fa-solid fa-file-export"></i></button>
-        <button type="button" class="mm-icon" data-action="macros" data-tooltip="${esc(t('Manager.Macros'))}" aria-label="${esc(t('Manager.Macros'))}"><i class="fa-solid fa-code"></i></button>
+        <button type="button" class="mm-icon" data-action="macros" data-tooltip="${esc(t('Tab.CreateMacros'))}" aria-label="${esc(t('Tab.CreateMacros'))}"><i class="fa-solid fa-code"></i></button>
       </div>`;
   }
 
@@ -114,8 +116,10 @@ export class MoodsTab extends AbstractSidebarTab {
       <section class="mm-editor">
         <div class="mm-head">
           <button type="button" class="mm-img" data-action="pickImg" aria-label="${esc(t('Tab.Icon'))}">${d.img ? `<img src="${esc(d.img)}" alt="">` : '<i class="fa-solid fa-image"></i>'}</button>
-          <label>${t('Tab.Name')}<input type="text" data-field="name" value="${esc(d.name)}"></label>
-          <label class="mm-tag">${t('Tab.Tag')}<input type="text" data-field="tag" value="${esc(d.tag)}"></label>
+          <div class="mm-col mm-grow">
+            <label class="mm-line">${t('Tab.Name')}<input type="text" data-field="name" value="${esc(d.name)}"></label>
+            <label class="mm-line">${t('Tab.Tag')}<input type="text" data-field="tag" value="${esc(d.tag)}"></label>
+          </div>
         </div>
         ${this.#soundHtml(d)}
         ${hasWeather() ? this.#effectsHtml(d) : ''}
@@ -123,7 +127,9 @@ export class MoodsTab extends AbstractSidebarTab {
         ${this.#darkHtml(d)}
         <div class="mm-foot">
           <button type="button" class="mm-save${this.dirty ? ' dirty' : ''}" data-action="save" ${this.dirty ? '' : 'disabled'}><i class="fa-solid fa-floppy-disk"></i> ${this.dirty ? t('Tab.Save') : t('Tab.Saved')}</button>
-          <button type="button" class="mm-icon" data-action="tryDraft" data-tooltip="${esc(t('Tab.Try'))}" aria-label="${esc(t('Tab.Try'))}"><i class="fa-solid fa-play"></i></button>
+          ${getActiveId() && getActiveId() === d.id
+            ? `<button type="button" class="mm-icon mm-running" data-action="stop" data-tooltip="${esc(t('Manager.Stop'))}" aria-label="${esc(t('Manager.Stop'))}"><i class="fa-solid fa-stop"></i></button>`
+            : `<button type="button" class="mm-icon" data-action="tryDraft" data-tooltip="${esc(t('Tab.Try'))}" aria-label="${esc(t('Tab.Try'))}"><i class="fa-solid fa-play"></i></button>`}
           <button type="button" data-action="copyMood"><i class="fa-solid fa-copy"></i> ${t('Tab.Copy')}</button>
           <button type="button" class="mm-icon mm-danger" data-action="deleteMood" data-tooltip="${esc(t('Tab.Delete'))}" aria-label="${esc(t('Tab.Delete'))}"><i class="fa-solid fa-trash"></i></button>
         </div>
@@ -140,12 +146,16 @@ export class MoodsTab extends AbstractSidebarTab {
       const random = l.mode === 'random';
       return `
         <li class="mm-sound">
-          <span class="mm-sname" data-tooltip="${esc(l.playlist)}">${esc(l.sound)}</span>
+          <div class="mm-srow">
+            <span class="mm-sname" data-tooltip="${esc(l.playlist)}">${esc(l.sound)}</span>
+            <button type="button" class="mm-x" data-action="removeSound" data-i="${i}" aria-label="${esc(t('Tab.Remove'))}"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+          <div class="mm-srow">
           <button type="button" class="mm-chip${random ? ' on' : ''}" data-action="soundMode" data-i="${i}" data-tooltip="${esc(random ? t('Tab.RandomHint') : t('Tab.LoopHint'))}">${random ? t('Tab.Random') : t('Tab.Loop')}</button>
           ${random ? `<span class="mm-every"><input type="number" min="1" max="3600" data-field="everyLo" data-i="${i}" value="${l.every[0]}" aria-label="${esc(t('Tab.EveryMin'))}">–<input type="number" min="1" max="3600" data-field="everyHi" data-i="${i}" value="${l.every[1]}" aria-label="${esc(t('Tab.EveryMax'))}">s</span>` : ''}
           <input type="range" min="0" max="100" step="5" data-field="volume" data-i="${i}" value="${vol}" aria-label="${esc(t('Tab.Volume'))}">
           <span class="mm-num">${vol}%</span>
-          <button type="button" class="mm-x" data-action="removeSound" data-i="${i}" aria-label="${esc(t('Tab.Remove'))}"><i class="fa-solid fa-xmark"></i></button>
+          </div>
         </li>`;
     }).join('');
     const taken = new Set(d.layers.map(l => `${l.playlist}\u0000${l.sound}`));
@@ -159,11 +169,10 @@ export class MoodsTab extends AbstractSidebarTab {
           <button type="button" class="mm-small" data-action="copyPlaying"><i class="fa-solid fa-arrow-down"></i> ${t('Tab.CopyPlaying')}</button></div>
         <label class="mm-line">${t('Tab.Ambience')}<select data-field="ambience">${sel(env, d.ambience)}</select></label>
         <label class="mm-line">${t('Tab.Music')}<select data-field="music">${sel(mus, d.music)}</select></label>
-        <div class="mm-line mm-top-align"><span>${t('Tab.Sounds')}</span>
-          <div class="mm-col">
-            ${rows ? `<ul class="mm-sounds">${rows}</ul>` : ''}
-            <select data-field="addSound" class="mm-add"><option value="">+ ${t('Tab.Sound1')}</option>${add}</select>
-          </div>
+        <div class="mm-col">
+          <span class="mm-sublabel">${t('Tab.Sounds')}</span>
+          ${rows ? `<ul class="mm-sounds">${rows}</ul>` : ''}
+          <select data-field="addSound" class="mm-add"><option value="">+ ${t('Tab.Sound1')}</option>${add}</select>
         </div>
       </div>`;
   }
@@ -244,7 +253,7 @@ export class MoodsTab extends AbstractSidebarTab {
           <i class="fa-solid fa-sun"></i><input type="range" min="5" max="100" step="5" data-field="brightness" value="${r.brightness}" aria-label="${esc(t('Tab.Brightness'))}">
           <span class="mm-num">${r.brightness}%</span></div>` : ''}
         ${url ? '' : `<p class="mm-note">${t('Tab.NoWebhook')}</p>`}
-        ${d.light ? `<p class="mm-note">${t('Tab.LegacyLight')}</p>` : ''}
+        ${d.light ? `<p class="mm-note">${t('Tab.LegacyLight')} <button type="button" class="mm-small" data-action="dropLegacy">${t('Tab.Remove')}</button></p>` : ''}
       </div>`;
   }
 
@@ -409,6 +418,8 @@ export class MoodsTab extends AbstractSidebarTab {
       else d.room = { effect: v, color: d.room?.color ?? '#ffd9a8', brightness: d.room?.brightness ?? 60 };
     });
   }
+
+  static #onDropLegacy() { this.#change(d => { d.light = ''; }); }
 
   static #onTestLight() {
     const p = roomPayload(this.draft);

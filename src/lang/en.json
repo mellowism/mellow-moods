@@ -97,5 +97,9 @@
   "MOODS.Tab.Sum.effect": "{n} effect",
   "MOODS.Tab.Sum.effects": "{n} effects",
   "MOODS.Tab.Sum.dark": "{n}% dark",
-  "MOODS.Tab.New": "New"
+  "MOODS.Tab.New": "New",
+  "MOODS.Tab.CreateMacros": "Create macros from moods",
+  "MOODS.Settings.Webhook.Test": "Test",
+  "MOODS.Settings.Webhook.Sent": "Test sent: the room light should pulse orange for a few seconds.",
+  "MOODS.Settings.Webhook.Empty": "Enter a webhook URL first."
 }

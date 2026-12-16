@@ -25,8 +25,9 @@ export const CSS = `
 .mm-tab .mm-bar > button:first-child { flex: 1; min-width: 0; }
 .mm-tab .mm-editor { display: flex; flex-direction: column; gap: 12px; border-top: 1px solid var(--color-border, #444); padding-top: 10px; }
 .mm-tab .mm-head { display: flex; align-items: flex-end; gap: 6px; }
-.mm-tab .mm-head label { flex: 2; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: var(--font-size-12, 12px); }
-.mm-tab .mm-head .mm-tag { flex: 1; }
+.mm-tab .mm-grow { flex: 1; }
+.mm-tab .mm-head .mm-line { grid-template-columns: 44px minmax(0, 1fr); }
+.mm-tab .mm-head { align-items: center; }
 .mm-tab .mm-img { flex: 0 0 48px; width: 48px; height: 48px; padding: 0; justify-content: center; border-style: dashed; }
 .mm-tab .mm-img img { width: 44px; height: 44px; border: 0; object-fit: contain; }
 .mm-tab .mm-sec { display: flex; flex-direction: column; gap: 6px; }
@@ -39,9 +40,12 @@ export const CSS = `
 .mm-tab .mm-top-align > span { padding-top: 6px; }
 .mm-tab .mm-col { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .mm-tab .mm-sounds, .mm-tab .mm-fxlist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; }
-.mm-tab .mm-sound, .mm-tab .mm-fx { display: flex; align-items: center; gap: 5px; min-height: 30px; padding: 0 2px 0 6px; border-radius: 4px; background: rgba(255, 255, 255, 0.04); }
+.mm-tab .mm-fx { display: flex; align-items: center; gap: 5px; min-height: 30px; padding: 0 2px 0 6px; border-radius: 4px; background: rgba(255, 255, 255, 0.04); }
+.mm-tab .mm-sound { display: flex; flex-direction: column; gap: 2px; padding: 3px 2px 4px 6px; border-radius: 4px; background: rgba(255, 255, 255, 0.04); }
+.mm-tab .mm-srow { display: flex; align-items: center; gap: 5px; min-width: 0; }
+.mm-tab .mm-sublabel { font-size: var(--font-size-13, 13px); }
 .mm-tab .mm-sname, .mm-tab .mm-fxlabel { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.mm-tab .mm-sound input[type=range] { flex: 0 0 56px; width: 56px; }
+.mm-tab .mm-sound input[type=range] { flex: 1; min-width: 50px; }
 .mm-tab .mm-num { flex: 0 0 34px; text-align: right; font-size: var(--font-size-12, 12px); }
 .mm-tab .mm-x { all: unset; cursor: pointer; flex: 0 0 22px; width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; opacity: 0.7; }
 .mm-tab .mm-x:hover, .mm-tab .mm-x:focus-visible { opacity: 1; }
@@ -73,4 +77,6 @@ export const CSS = `
 .mm-tab .mm-foot .mm-save { flex: 1; }
 .mm-tab .mm-save.dirty { border-color: var(--color-border-highlight, #ff6400); }
 .mm-tab .mm-danger:hover { color: #ff8a7a; }
+.mm-tab .mm-running { border-color: var(--color-border-highlight, #ff6400); color: var(--color-warm-2, #ff9a3c); }
+.mm-tab p.mm-note .mm-small { margin-left: 4px; height: 22px; line-height: 20px; }
 `;

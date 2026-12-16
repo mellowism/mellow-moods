@@ -2,6 +2,18 @@
 
 All notable changes to Mellow Moods are documented here.
 
+## [0.3.2] — 2026-12-16
+
+### Changed
+- ▶ turns into ■ Stop for the mood that is playing, in the list and in the editor.
+- Sounds show their full name on a line of its own, with Loop/Random, volume and remove under it.
+- Name and Tag sit on their own lines, so neither is cut short.
+- The Macros icon's tooltip says what it does: "Create macros from moods".
+
+### Added
+- **Test** button next to the room-light webhook in Configure Settings: a short orange pulse, then the lights go back.
+- A mood that still calls its own webhook from an older version can drop it (Remove, in Room light).
+
 ## [0.3.1] — 2026-12-16
 
 ### Fixed
