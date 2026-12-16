@@ -3,9 +3,9 @@ import { getMoods, getMood, getActiveId } from './store.js';
 import { mood } from './engine.js';
 import { MoodsTab, registerTab } from './tab.js';
 import { registerSceneHooks, sceneMoodId } from './scene.js';
-import { sendRoom, testWebhook } from './light.js';
+import { sendRoom, testWebhook, flashRoom } from './light.js';
 import { t } from './constants.js';
-import { startRandom } from './random.js';
+import { startRandom, playOnce } from './random.js';
 
 /**
  * Mellow Moods — one click sets the mood: ambience, music, sounds, room light
@@ -21,6 +21,8 @@ import { startRandom } from './random.js';
  *   .light(data)    send room-light fields to the webhook, e.g.
  *                   { effect: "fire", color: "#ff1900", brightness: 70, snapshot: "combat" }
  *                   or { restore: "combat" }   (for combat macros)
+ *   .flash(thunder) one lightning flash in the room; with { playlist, sound } a variant of
+ *                   that sound follows 1–3 s later, e.g. { playlist: "SFX - World", sound: "Thunder 1" }
  * Hook: "mellow-moods.applied" (next, prev) after every switch.
  */
 
@@ -45,7 +47,14 @@ Hooks.once('init', () => {
       get: (id) => getMood(id),
       open: () => { ui.sidebar?.expand?.(); ui.sidebar?.changeTab?.(MODULE_ID, 'primary'); },
       sceneMood: (scene) => sceneMoodId(scene ?? game.scenes?.active),
-      light: (data) => sendRoom({ transition: 3, ...data })
+      light: (data) => sendRoom({ transition: 3, ...data }),
+      flash: (thunder = null) => {
+        const sent = flashRoom();
+        if (thunder?.playlist && thunder?.sound) {
+          setTimeout(() => playOnce({ playlist: thunder.playlist, sound: thunder.sound, volume: thunder.volume ?? null }), sent ? 1000 + Math.random() * 2000 : 0);
+        }
+        return sent;
+      }
     };
   }
   registerSceneHooks();

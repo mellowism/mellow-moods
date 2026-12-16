@@ -50,6 +50,11 @@ export async function applySound(next, prev, missing, keep = null) {
       if (!keep) { await p.stopAll(); continue; }
       for (const s of p.sounds) if (s.playing && !keepSounds.has(s.id)) await p.stopSound(s);
     }
+    // The previous mood's own loop sounds, on any channel, unless the new mood keeps them.
+    for (const l of (prev?.layers ?? []).filter(x => x.mode !== 'random')) {
+      const found = findLayer(l);
+      if (found?.sound.playing && !keepSounds.has(found.sound.id)) await found.playlist.stopSound(found.sound);
+    }
     if (mus) {
       for (const p of game.playlists) if (p.channel === 'music' && p !== mus && p.id !== keepId && isPlaying(p)) await p.stopAll();
     } else {

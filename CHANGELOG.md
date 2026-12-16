@@ -2,6 +2,19 @@
 
 All notable changes to Mellow Moods are documented here.
 
+## [0.4.0] — 2026-12-16
+
+### Added
+- **Lightning and thunder.** A Random sound can **flash** (⚡): the room light flashes first and the sound follows 1–3 s later. With a thunder sound every 45–75 s you get a storm.
+- **Random picks a variant** each time: sounds in the same playlist named alike apart from a number ("Thunder 1" … "Thunder 7").
+- **`api.flash(thunder)`**: one flash in the room, then back to the mood's light; with `{ playlist, sound }` a variant of that sound follows.
+- Sounds can come from any playlist that isn't music (e.g. an effects list). Sounds from a non-environment list start as Random.
+- Blueprint: a `flash` call flashes once and goes back to how the lights were. Re-import the blueprint to get it.
+
+### Changed
+- Switching moods also stops the previous mood's loop sounds on other channels.
+- A mood with a flashing sound times the room flashes itself, so Home Assistant doesn't flash on its own as well.
+
 ## [0.3.2] — 2026-12-16
 
 ### Changed

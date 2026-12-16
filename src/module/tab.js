@@ -29,7 +29,7 @@ export class MoodsTab extends AbstractSidebarTab {
     actions: {
       play: MoodsTab.#onPlay, stop: MoodsTab.#onStop, select: MoodsTab.#onSelect,
       newMood: MoodsTab.#onNew, importMoods: () => importMoods(), exportMoods: () => exportMoods(), macros: () => createMacros(),
-      copyPlaying: MoodsTab.#onCopyPlaying, addSound: MoodsTab.#noop, removeSound: MoodsTab.#onRemoveSound, soundMode: MoodsTab.#onSoundMode,
+      copyPlaying: MoodsTab.#onCopyPlaying, soundFlash: MoodsTab.#onSoundFlash, addSound: MoodsTab.#noop, removeSound: MoodsTab.#onRemoveSound, soundMode: MoodsTab.#onSoundMode,
       togglePicker: MoodsTab.#onTogglePicker, toggleEffect: MoodsTab.#onToggleEffect, removeEffect: MoodsTab.#onRemoveEffect,
       strength: MoodsTab.#onStrength, copyScene: MoodsTab.#onCopyScene, confirmCopy: MoodsTab.#onConfirmCopy, cancelCopy: MoodsTab.#onCancelCopy,
       roomEffect: MoodsTab.#onRoomEffect, dropLegacy: MoodsTab.#onDropLegacy, testLight: MoodsTab.#onTestLight, pickImg: MoodsTab.#onPickImg,
@@ -152,6 +152,7 @@ export class MoodsTab extends AbstractSidebarTab {
           </div>
           <div class="mm-srow">
           <button type="button" class="mm-chip${random ? ' on' : ''}" data-action="soundMode" data-i="${i}" data-tooltip="${esc(random ? t('Tab.RandomHint') : t('Tab.LoopHint'))}">${random ? t('Tab.Random') : t('Tab.Loop')}</button>
+          ${random ? `<button type="button" class="mm-chip${l.flash ? ' on' : ''}" data-action="soundFlash" data-i="${i}" data-tooltip="${esc(t('Tab.FlashHint'))}" aria-pressed="${l.flash}" aria-label="${esc(t('Tab.Flash'))}"><i class="fa-solid fa-bolt"></i></button>` : ''}
           ${random ? `<span class="mm-every"><input type="number" min="1" max="3600" data-field="everyLo" data-i="${i}" value="${l.every[0]}" aria-label="${esc(t('Tab.EveryMin'))}">–<input type="number" min="1" max="3600" data-field="everyHi" data-i="${i}" value="${l.every[1]}" aria-label="${esc(t('Tab.EveryMax'))}">s</span>` : ''}
           <input type="range" min="0" max="100" step="5" data-field="volume" data-i="${i}" value="${vol}" aria-label="${esc(t('Tab.Volume'))}">
           <span class="mm-num">${vol}%</span>
@@ -159,7 +160,8 @@ export class MoodsTab extends AbstractSidebarTab {
         </li>`;
     }).join('');
     const taken = new Set(d.layers.map(l => `${l.playlist}\u0000${l.sound}`));
-    const add = env.map(p => {
+    const sources = game.playlists.filter(p => p.channel !== 'music');
+    const add = sources.map(p => {
       const items = [...p.sounds].filter(s => !taken.has(`${p.name}\u0000${s.name}`)).map(s => `<option value="${esc(p.id)}.${esc(s.id)}">${esc(s.name)}</option>`).join('');
       return items ? `<optgroup label="${esc(p.name)}">${items}</optgroup>` : '';
     }).join('');
@@ -305,7 +307,9 @@ export class MoodsTab extends AbstractSidebarTab {
         const p = game.playlists.get(pid);
         const s = p?.sounds.get(sid);
         if (!s) return;
-        return this.#change(d => { d.layers.push({ playlist: p.name, sound: s.name, volume: null, mode: 'loop', every: [...RANDOM_EVERY] }); });
+        // Sounds from an effects playlist (not environment) start as Random: they are one-shots.
+        const mode = p.channel === 'environment' ? 'loop' : 'random';
+        return this.#change(d => { d.layers.push({ playlist: p.name, sound: s.name, volume: null, mode, every: [...RANDOM_EVERY], flash: false }); });
       }
       case 'volume': return this.#change(d => { d.layers[i].volume = Number(v) / 100; }, false), this.#markDirty();
       case 'everyLo': case 'everyHi': return this.#change(d => {
@@ -373,6 +377,10 @@ export class MoodsTab extends AbstractSidebarTab {
   }
 
   static #onRemoveSound(_ev, el) { this.#change(d => { d.layers.splice(Number(el.dataset.i), 1); }); }
+  static #onSoundFlash(_ev, el) {
+    this.#change(d => { const l = d.layers[Number(el.dataset.i)]; l.flash = !l.flash; });
+  }
+
   static #onSoundMode(_ev, el) {
     this.#change(d => { const l = d.layers[Number(el.dataset.i)]; l.mode = l.mode === 'random' ? 'loop' : 'random'; });
   }

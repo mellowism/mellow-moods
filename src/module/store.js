@@ -11,7 +11,8 @@ import { MODULE_ID, SETTING, ROOM_EFFECTS, STRENGTH, RANDOM_EVERY } from './cons
  *   music     playlist name (optional) — stops whenever the mood changes
  *   layers    [{ playlist, sound, volume, mode, every }] — single sounds on top (UI: "Sounds").
  *             volume 0..1 or null (the sound's own); mode "loop" or "random" (once every
- *             every[0]–every[1] seconds)
+ *             every[0]–every[1] seconds, a variant: "Thunder 1" … "Thunder 7"); flash = room light
+ *             flashes first and the sound follows (lightning and thunder)
  *   room      { effect, color, brightness } room light, sent to the module's webhook; null = leave it
  *   light     legacy: a webhook URL of its own, called with POST (optional)
  *   weather   FXMaster effects (UI: "Effects"): { kind: "particle"|"filter", type, strength, options }
@@ -44,7 +45,7 @@ function normLayer(l) {
   if (every.length !== 2 || !every.every(Number.isFinite)) every = RANDOM_EVERY;
   let [lo, hi] = every.map(n => clamp(Math.round(n), 1, 3600));
   if (hi < lo) [lo, hi] = [hi, lo];
-  return { playlist, sound, volume: Number.isFinite(vol) ? clamp(vol, 0, 1) : null, mode, every: [lo, hi] };
+  return { playlist, sound, volume: Number.isFinite(vol) ? clamp(vol, 0, 1) : null, mode, every: [lo, hi], flash: mode === 'random' && !!l.flash };
 }
 
 const DEFAULT_DENSITY = 0.5;  // FXMaster's base default for particles

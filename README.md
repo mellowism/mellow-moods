@@ -11,7 +11,7 @@ Press a mood (▶ in the Moods tab, a macro, the hotbar or a Stream Deck) and it
 - **Sound**
   - **Ambience:** starts its environment playlist and stops the previous one. One ambience plays at a time.
   - **Music** (optional): plays its own music. A mood's music always stops when the mood changes. Other music, e.g. combat, keeps playing if the new mood has none.
-  - **Sounds:** single sounds on top, from any environment playlist, each with its own volume. A sound is either **Loop**, or **Random**: once every few seconds you choose, e.g. a drip, a crow or far thunder.
+  - **Sounds:** single sounds on top, from any playlist that isn't music, each with its own volume. A sound is either **Loop**, or **Random**: once every few seconds you choose, e.g. a drip or a crow. Random picks a variant each time (sounds named alike apart from a number: "Thunder 1" … "Thunder 7"). With **⚡ flash** the room light flashes first and the sound follows 1–3 s later: lightning and thunder.
 - **Effects** (optional, needs [FXMaster](https://foundryvtt.com/packages/fxmaster)): particles and filters on the active scene, at Light, Medium or Heavy. Effects you placed by hand stay.
 - **Room light** (optional): an effect, a color and a brightness, sent to one webhook such as Home Assistant (see below).
 - **Darkness** (optional): the active scene's darkness glides to a level. A mood without darkness glides back to the scene's own.
@@ -112,6 +112,7 @@ Playlists and sounds are referenced by name, so a moods file works in another wo
 | `list()` / `get(id)` | All moods / one mood |
 | `open()` | Show the Moods tab |
 | `sceneMood(scene)` | Id of the mood set on a scene (default: the active scene), or `null` |
+| `flash(thunder)` | One lightning flash in the room, then back to the mood's light. With `{ playlist: "SFX - World", sound: "Thunder 1" }` a variant of that sound follows 1–3 s later |
 | `light(data)` | Send room-light fields to the webhook, e.g. `{ effect: "fire", color: "#ff1900", brightness: 70, snapshot: "combat" }` before a fight and `{ restore: "combat" }` after it |
 
 Hook: `mellow-moods.applied` `(next, prev)` after every switch.

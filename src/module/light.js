@@ -40,8 +40,18 @@ export function roomPayload(mood, room = mood?.room) {
   return {
     mood: mood?.id ?? '', name: mood?.name ?? '', tag: mood?.tag ?? '',
     effect: room.effect, color: room.color, brightness: room.brightness,
-    lightning: hasLightning(mood?.weather) ? 1 : 0, transition: 3
+    // A sound with flash times the flashes itself (thunder follows); otherwise Home Assistant flashes on its own.
+    lightning: hasLightning(mood?.weather) && !mood?.layers?.some(l => l.flash) ? 1 : 0, transition: 3
   };
+}
+
+/**
+ * One lightning flash in the room. The running mood's light goes along, so Home Assistant
+ * comes back to it (and keeps its own flashes going) after the flash.
+ */
+export function flashRoom() {
+  const active = getMood(getActiveId());
+  return sendRoom({ ...(active?.room ? roomPayload(active) : {}), flash: 1 });
 }
 
 /** Legacy: a mood with a webhook URL of its own. */
