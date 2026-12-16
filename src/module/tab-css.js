@@ -9,6 +9,9 @@ export const CSS = `
 .mm-tab .mm-top { display: flex; align-items: flex-end; gap: 6px; }
 .mm-tab .mm-scene { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; font-size: var(--font-size-12, 12px); }
 .mm-tab .mm-top > button { flex: 0 0 auto; }
+.mm-tab .mm-combat { display: flex; align-items: center; gap: 4px; font-size: var(--font-size-12, 12px); }
+.mm-tab .mm-combat > span { flex: 1; }
+.mm-tab .mm-combat .mm-small { padding: 0 7px; }
 .mm-tab .mm-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
 .mm-tab .mm-row { display: flex; align-items: center; gap: 4px; border-radius: 4px; border: 1px solid transparent; }
 .mm-tab .mm-row.selected { border-color: var(--color-border-highlight, #ff6400); background: rgba(255, 255, 255, 0.04); }

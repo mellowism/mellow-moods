@@ -103,5 +103,20 @@
   "MOODS.Settings.Webhook.Sent": "Test sent: the room light should pulse orange for a few seconds.",
   "MOODS.Settings.Webhook.Empty": "Enter a webhook URL first.",
   "MOODS.Tab.Flash": "Flash",
-  "MOODS.Tab.FlashHint": "Lightning: the room light flashes first, the sound follows 1–3 s later."
+  "MOODS.Tab.FlashHint": "Lightning: the room light flashes first, the sound follows 1–3 s later.",
+  "MOODS.Combat.Label": "Combat music",
+  "MOODS.Combat.State.tension": "Tension",
+  "MOODS.Combat.State.combat": "Fight",
+  "MOODS.Combat.State.boss": "Boss",
+  "MOODS.Combat.State.end": "End",
+  "MOODS.Combat.Hint.tension": "Something may happen: \"<tag> - Tension\" music, dim candle light.",
+  "MOODS.Combat.Hint.combat": "\"<tag> - Combat\" music (or \"Default - Combat\"), fire light.",
+  "MOODS.Combat.Hint.boss": "\"<tag> - Boss\" music (or \"Default - Boss\"), bright fire light.",
+  "MOODS.Combat.Hint.end": "\"<tag> - Explore\" music, or the mood's own; the light goes back to before the fight.",
+  "MOODS.Combat.Done.tension": "Tension — {list}",
+  "MOODS.Combat.Done.combat": "Fight — {list}",
+  "MOODS.Combat.Done.boss": "Boss — {list}",
+  "MOODS.Combat.Done.end": "After the fight — {list}",
+  "MOODS.Combat.Missing": "No \"{area} - {state}\" or \"Default - {state}\" playlist.",
+  "MOODS.Macros.CombatName": "Combat: {name}"
 }

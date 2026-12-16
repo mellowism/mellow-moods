@@ -7,6 +7,7 @@ import { importMoods, exportMoods } from './io.js';
 import { createMacros } from './macros.js';
 import { sceneMoodId } from './scene.js';
 import { CSS } from './tab-css.js';
+import { combat, COMBAT_STATES } from './combat.js';
 
 const { AbstractSidebarTab } = foundry.applications.sidebar;
 
@@ -27,7 +28,7 @@ export class MoodsTab extends AbstractSidebarTab {
     classes: ['mellow-moods', 'mm-tab'],
     window: { title: 'MOODS.Tab.Title', icon: 'fa-solid fa-masks-theater' },
     actions: {
-      play: MoodsTab.#onPlay, stop: MoodsTab.#onStop, select: MoodsTab.#onSelect,
+      play: MoodsTab.#onPlay, combat: (_ev, el) => combat(el.dataset.v), stop: MoodsTab.#onStop, select: MoodsTab.#onSelect,
       newMood: MoodsTab.#onNew, importMoods: () => importMoods(), exportMoods: () => exportMoods(), macros: () => createMacros(),
       copyPlaying: MoodsTab.#onCopyPlaying, soundFlash: MoodsTab.#onSoundFlash, addSound: MoodsTab.#noop, removeSound: MoodsTab.#onRemoveSound, soundMode: MoodsTab.#onSoundMode,
       togglePicker: MoodsTab.#onTogglePicker, toggleEffect: MoodsTab.#onToggleEffect, removeEffect: MoodsTab.#onRemoveEffect,
@@ -85,6 +86,9 @@ export class MoodsTab extends AbstractSidebarTab {
         <label class="mm-scene" data-tooltip="${esc(scene?.name ?? '')}">${t('Tab.ThisScene')}
           <select data-field="sceneMood" ${scene ? '' : 'disabled'}>${opts}</select></label>
         <button type="button" data-action="stop" ${getActiveId() ? '' : 'disabled'}><i class="fa-solid fa-stop"></i> ${t('Manager.Stop')}</button>
+      </div>
+      <div class="mm-combat" role="group" aria-label="${esc(t('Combat.Label'))}"><span>${t('Combat.Label')}</span>
+        ${COMBAT_STATES.map(s => `<button type="button" class="mm-small" data-action="combat" data-v="${s}" data-tooltip="${esc(t(`Combat.Hint.${s}`))}">${t(`Combat.State.${s}`)}</button>`).join('')}
       </div>`;
   }
 

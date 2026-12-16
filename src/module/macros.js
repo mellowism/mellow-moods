@@ -16,6 +16,9 @@ function callsMood(macro, id) {
   return cmd.includes(`mood(${JSON.stringify(id)})`) || cmd.includes(`mood('${id}')`);
 }
 
+const COMBAT = [['tension', 'icons/magic/perception/eye-ringed-glow-angry-red.webp'], ['combat', 'icons/skills/melee/weapons-crossed-swords-yellow.webp'],
+  ['boss', 'icons/creatures/abilities/dragon-head-fire-red.webp'], ['end', 'icons/sundries/flags/banner-flag-white.webp']];
+
 export async function createMacros() {
   let created = 0;
   let kept = 0;
@@ -31,6 +34,16 @@ export async function createMacros() {
       img: m.img || 'icons/svg/sound.svg',
       folder: folder.id
     });
+    created++;
+  }
+  // Combat music: "Combat: Tension" … "Combat: End", unless a macro already calls it.
+  for (const [state, img] of COMBAT) {
+    const call = `combat(${JSON.stringify(state)})`;
+    if (game.macros.some(x => x.type === 'script' && (x.command ?? '').includes(call))) { kept++; continue; }
+    folder ??= game.folders.find(f => f.type === 'Macro' && f.name === t('Macros.Folder'))
+      ?? await Folder.create({ name: t('Macros.Folder'), type: 'Macro' });
+    await Macro.create({ name: t('Macros.CombatName', { name: t(`Combat.State.${state}`) }), type: 'script',
+      command: `game.modules.get("${MODULE_ID}")?.api?.${call};`, img, folder: folder.id });
     created++;
   }
   ui.notifications.info(t('Macros.Done', { created, kept }));

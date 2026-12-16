@@ -2,6 +2,16 @@
 
 All notable changes to Mellow Moods are documented here.
 
+## [0.5.0] — 2026-12-16
+
+### Added
+- **Combat music** by area: Tension, Fight, Boss and End in the Moods tab, `api.combat(state)` and four "Combat:" macros. Playlists are found by name (`<tag> - Combat`, else `Default - Combat` …); the room light follows (candle, fire), and End puts it back.
+- Hook `mellow-moods.combat` `(state, area, playlist)`.
+
+### Changed
+- **Smoother switching:** the new mood's sound starts before the old one stops, so playlists with a Fade overlap instead of going quiet in between.
+- README rewritten for a first-time user; new module description.
+
 ## [0.4.1] — 2026-12-16
 
 ### Fixed

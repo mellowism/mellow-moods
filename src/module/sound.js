@@ -8,7 +8,8 @@
  * - What already plays and is wanted again is left alone, so it doesn't restart.
  * - Sounds in "loop" mode play from their playlist; a volume set in the mood is
  *   written to the sound. "random" sounds are not played here (see random.js).
- * Fades come from the playlists' own fade setting.
+ * New sound starts before the old stops; the fades come from each playlist's own
+ * Fade setting (Playlist → Edit), so give your ambience and music playlists a fade.
  */
 
 const isPlaying = (p) => p.playing || p.sounds.some(s => s.playing);
@@ -43,6 +44,15 @@ export async function applySound(next, prev, missing, keep = null) {
   }
   const keepSounds = new Set(layers.map(l => l.sound.id));
 
+  // Start the new sound first, then stop the old: with a fade on the playlists the two
+  // overlap, so the room glides from one mood to the next instead of going quiet.
+  if (amb && !isPlaying(amb)) await amb.playAll();
+  if (mus && !isPlaying(mus)) await mus.playAll();
+  for (const { playlist, sound, volume } of layers) {
+    if (volume !== null && volume !== undefined && Math.abs((sound.volume ?? 0) - volume) > 0.001) await sound.update({ volume });
+    if (!sound.playing) await playlist.playSound(sound);
+  }
+
   if (next) {
     for (const p of game.playlists) {
       if (p.channel !== 'environment' || p === amb || p.id === keepId || !isPlaying(p)) continue;
@@ -73,10 +83,4 @@ export async function applySound(next, prev, missing, keep = null) {
     }
   }
 
-  if (amb && !isPlaying(amb)) await amb.playAll();
-  if (mus && !isPlaying(mus)) await mus.playAll();
-  for (const { playlist, sound, volume } of layers) {
-    if (volume !== null && volume !== undefined && Math.abs((sound.volume ?? 0) - volume) > 0.001) await sound.update({ volume });
-    if (!sound.playing) await playlist.playSound(sound);
-  }
 }
