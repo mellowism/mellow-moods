@@ -1,0 +1,11 @@
+# Changelog
+
+All notable changes to Foundry Moods are documented here.
+
+## [0.1.0] — 2026-12-16
+
+First release.
+
+- **`api.mood(id)`** switches the mood: ambience (one at a time), sound layers, optional own music, light webhook, FXMaster weather and scene darkness. `api.mood(null)` = no mood. Same mood again restarts nothing; quick presses are queued.
+- **Moods… window** (Settings): list with ▶ per mood, Stop, Import / Export (JSON), Macros (one per mood, existing ones kept).
+- Works without FXMaster (weather is skipped) and in any game system.

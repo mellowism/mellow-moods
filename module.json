@@ -1,0 +1,44 @@
+{
+  "id": "foundry-moods",
+  "title": "Foundry Moods",
+  "description": "One click sets the mood: ambience, music, sound layers, room lights (webhook), weather (FXMaster) and scene darkness.",
+  "version": "0.1.0",
+  "compatibility": {
+    "minimum": "13",
+    "verified": "14"
+  },
+  "authors": [
+    {
+      "name": "mellowism",
+      "url": "https://github.com/mellowism"
+    }
+  ],
+  "url": "https://github.com/mellowism/foundry-moods",
+  "bugs": "https://github.com/mellowism/foundry-moods/issues",
+  "changelog": "https://github.com/mellowism/foundry-moods/blob/main/CHANGELOG.md",
+  "readme": "https://github.com/mellowism/foundry-moods/blob/main/README.md",
+  "license": "https://github.com/mellowism/foundry-moods/blob/main/LICENSE",
+  "esmodules": [
+    "dist/moods-v0.1.0.js"
+  ],
+  "languages": [
+    {
+      "lang": "en",
+      "name": "English",
+      "path": "src/lang/en.json"
+    }
+  ],
+  "relationships": {
+    "recommends": [
+      {
+        "id": "fxmaster",
+        "type": "module",
+        "reason": "Weather on the map (rain, snow, fog, embers …). Without it, moods skip weather."
+      }
+    ]
+  },
+  "manifest": "https://raw.githubusercontent.com/mellowism/foundry-moods/main/module.json",
+  "download": "https://github.com/mellowism/foundry-moods/releases/latest/download/foundry-moods.zip",
+  "protected": false,
+  "library": false
+}
