@@ -2,7 +2,7 @@
   "id": "mellow-moods",
   "title": "Mellow Moods",
   "description": "One click sets the mood: ambience, music, sound layers, room lights (webhook), weather (FXMaster) and scene darkness.",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "compatibility": {
     "minimum": "13",
     "verified": "14"
@@ -19,7 +19,7 @@
   "readme": "https://github.com/mellowism/mellow-moods/blob/main/README.md",
   "license": "https://github.com/mellowism/mellow-moods/blob/main/LICENSE",
   "esmodules": [
-    "dist/moods-v0.3.0.js"
+    "dist/moods-v0.3.1.js"
   ],
   "languages": [
     {

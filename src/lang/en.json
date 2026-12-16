@@ -96,5 +96,6 @@
   "MOODS.Tab.Sum.sounds": "{n} sounds",
   "MOODS.Tab.Sum.effect": "{n} effect",
   "MOODS.Tab.Sum.effects": "{n} effects",
-  "MOODS.Tab.Sum.dark": "{n}% dark"
+  "MOODS.Tab.Sum.dark": "{n}% dark",
+  "MOODS.Tab.New": "New"
 }

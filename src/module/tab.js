@@ -53,12 +53,12 @@ export class MoodsTab extends AbstractSidebarTab {
 
   async _renderHTML() {
     injectCss();
-    if (!game.user?.isGM) return `<p class="mm-empty">${t('Notify.GmOnly')}</p>`;
+    if (!game.user?.isGM) return `<div class="mm-body"><p class="mm-empty">${t('Notify.GmOnly')}</p></div>`;
     const moods = getMoods();
     if (this.selId && !moods.some(m => m.id === this.selId) && !this.dirty) { this.selId = null; this.draft = null; }
     if (this.selId && !this.dirty) this.draft = clone(getMood(this.selId));
     if (!this.selId && moods.length && !this.draft) { this.selId = moods[0].id; this.draft = clone(moods[0]); }
-    return `${this.#topHtml(moods)}${this.#listHtml(moods)}${this.draft ? this.#editorHtml() : ''}`;
+    return `<div class="mm-body">${this.#topHtml(moods)}${this.#listHtml(moods)}${this.draft ? this.#editorHtml() : ''}</div>`;
   }
 
   _replaceHTML(html, content) {
@@ -101,7 +101,7 @@ export class MoodsTab extends AbstractSidebarTab {
     return `
       ${moods.length ? `<ul class="mm-list">${rows}</ul>` : `<p class="mm-empty">${t('Manager.Empty')}</p>`}
       <div class="mm-bar">
-        <button type="button" data-action="newMood"><i class="fa-solid fa-plus"></i> ${t('Tab.NewFromPlaying')}</button>
+        <button type="button" data-action="newMood" data-tooltip="${esc(t('Tab.NewFromPlaying'))}"><i class="fa-solid fa-plus"></i> ${t('Tab.New')}</button>
         <button type="button" class="mm-icon" data-action="importMoods" data-tooltip="${esc(t('Manager.Import'))}" aria-label="${esc(t('Manager.Import'))}"><i class="fa-solid fa-file-import"></i></button>
         <button type="button" class="mm-icon" data-action="exportMoods" data-tooltip="${esc(t('Manager.Export'))}" aria-label="${esc(t('Manager.Export'))}"><i class="fa-solid fa-file-export"></i></button>
         <button type="button" class="mm-icon" data-action="macros" data-tooltip="${esc(t('Manager.Macros'))}" aria-label="${esc(t('Manager.Macros'))}"><i class="fa-solid fa-code"></i></button>

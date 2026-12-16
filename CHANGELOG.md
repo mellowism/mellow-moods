@@ -2,6 +2,12 @@
 
 All notable changes to Mellow Moods are documented here.
 
+## [0.3.1] — 2026-12-16
+
+### Fixed
+- The Moods tab showed under every other sidebar tab: its layout rule overrode Foundry's rule that hides inactive tabs.
+- The button row under the list no longer runs out of the sidebar ("New", with the full text as tooltip).
+
 ## [0.3.0] — 2026-12-16
 
 ### Added

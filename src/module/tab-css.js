@@ -1,7 +1,9 @@
 // Injected from the versioned bundle, so a CDN can't serve a stale stylesheet.
 // Uses Foundry's own theme variables, so it follows the light and dark themes.
 export const CSS = `
-.mm-tab { display: flex; flex-direction: column; gap: 10px; padding: 8px; overflow-y: auto; }
+/* No display rule on the tab itself: Foundry hides inactive tabs, and that must win. */
+.mm-tab { overflow-y: auto; }
+.mm-tab .mm-body { display: flex; flex-direction: column; gap: 10px; padding: 8px; }
 .mm-tab button { white-space: nowrap; }
 .mm-tab .mm-empty { opacity: 0.8; margin: 4px 0; }
 .mm-tab .mm-top { display: flex; align-items: flex-end; gap: 6px; }
@@ -20,7 +22,7 @@ export const CSS = `
 .mm-tab .mm-text > span { opacity: 0.75; font-size: var(--font-size-12, 12px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mm-tab .mm-icon { flex: 0 0 32px; width: 32px; padding: 0; justify-content: center; }
 .mm-tab .mm-bar { display: flex; gap: 4px; }
-.mm-tab .mm-bar > button:first-child { flex: 1; }
+.mm-tab .mm-bar > button:first-child { flex: 1; min-width: 0; }
 .mm-tab .mm-editor { display: flex; flex-direction: column; gap: 12px; border-top: 1px solid var(--color-border, #444); padding-top: 10px; }
 .mm-tab .mm-head { display: flex; align-items: flex-end; gap: 6px; }
 .mm-tab .mm-head label { flex: 2; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: var(--font-size-12, 12px); }
