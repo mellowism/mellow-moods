@@ -13,7 +13,7 @@ export class CombatSetsApp extends ApplicationV2 {
     id: `${MODULE_ID}-combat-sets`,
     classes: ['mellow-moods', 'mm-sets'],
     window: { title: 'MOODS.Sets.Title', icon: 'fa-solid fa-gear', resizable: true },
-    position: { width: 640, height: 'auto' },
+    position: { width: 900, height: 'auto' },
     actions: {
       add: CombatSetsApp.#onAdd,
       remove: CombatSetsApp.#onRemove,
@@ -28,11 +28,11 @@ export class CombatSetsApp extends ApplicationV2 {
     const select = (i, slot, value) => {
       const opts = [`<option value="">—</option>`, ...music.map(n => `<option value="${esc(n)}"${n === value ? ' selected' : ''}>${esc(n)}</option>`)];
       if (value && !music.includes(value)) opts.push(`<option value="${esc(value)}" selected>${esc(value)} (?)</option>`);
-      return `<select data-i="${i}" data-slot="${slot}" aria-label="${esc(t(`Sets.Slot.${slot}`))}">${opts.join('')}</select>`;
+      return `<select data-i="${i}" data-slot="${slot}" data-tooltip="${esc(value || '—')}" aria-label="${esc(t(`Sets.Slot.${slot}`))}">${opts.join('')}</select>`;
     };
     const rows = this.sets.map((s, i) => `
       <tr>
-        <td>${s.id === DEFAULT_SET ? `<strong>${esc(s.name)}</strong>` : `<input type="text" data-i="${i}" data-slot="name" value="${esc(s.name)}" aria-label="${esc(t('Tab.Name'))}">`}</td>
+        <td>${s.id === DEFAULT_SET ? `<input type="text" value="${esc(s.name)}" disabled aria-label="${esc(t('Tab.Name'))}">` : `<input type="text" data-i="${i}" data-slot="name" value="${esc(s.name)}" aria-label="${esc(t('Tab.Name'))}">`}</td>
         ${SLOTS.map(k => `<td>${select(i, k, s[k])}</td>`).join('')}
         <td>${s.id === DEFAULT_SET ? '' : `<button type="button" class="mm-x" data-action="remove" data-i="${i}" aria-label="${esc(t('Tab.Remove'))}"><i class="fa-solid fa-xmark"></i></button>`}</td>
       </tr>`).join('');

@@ -27,7 +27,7 @@ export class MoodsTab extends AbstractSidebarTab {
 
   static DEFAULT_OPTIONS = {
     id: MODULE_ID,
-    classes: ['mellow-moods', 'mm-tab'],
+    classes: ['mellow-moods', 'mm-tab', 'directory'],
     window: { title: 'MOODS.Tab.Title', icon: 'fa-solid fa-masks-theater' },
     actions: {
       play: MoodsTab.#onPlay, combat: (_ev, el) => combat(el.dataset.v), stop: MoodsTab.#onStop, select: MoodsTab.#onSelect,
@@ -37,7 +37,8 @@ export class MoodsTab extends AbstractSidebarTab {
       strength: MoodsTab.#onStrength, copyScene: MoodsTab.#onCopyScene, confirmCopy: MoodsTab.#onConfirmCopy, cancelCopy: MoodsTab.#onCancelCopy,
       roomEffect: MoodsTab.#onRoomEffect, dropLegacy: MoodsTab.#onDropLegacy, testLight: MoodsTab.#onTestLight, pickImg: MoodsTab.#onPickImg,
       save: MoodsTab.#onSave, tryDraft: MoodsTab.#onTry, copyMood: MoodsTab.#onCopyMood, deleteMood: MoodsTab.#onDelete,
-      newFolder: MoodsTab.#onNewFolder, toggleFolder: MoodsTab.#onToggleFolder, combatSets: () => openCombatSets()
+      newFolder: MoodsTab.#onNewFolder, toggleFolder: MoodsTab.#onToggleFolder, collapseFolders: MoodsTab.#onCollapseAll,
+      combatSets: () => openCombatSets()
     }
   };
 
@@ -52,6 +53,7 @@ export class MoodsTab extends AbstractSidebarTab {
   dirty = false;
   picker = false;
   copying = null;   // { name, entries } while naming a copy from the scene
+  search = '';      // the list filter (kept across renders)
 
   /* ---------- rendering ---------- */
 
@@ -62,7 +64,7 @@ export class MoodsTab extends AbstractSidebarTab {
     if (this.selId && !moods.some(m => m.id === this.selId) && !this.dirty) { this.selId = null; this.draft = null; }
     if (this.selId && !this.dirty) this.draft = clone(getMood(this.selId));
     if (!this.selId && moods.length && !this.draft) { this.selId = moods[0].id; this.draft = clone(moods[0]); }
-    return `<div class="mm-body">${this.#topHtml(moods)}${this.#listHtml(moods)}${this.draft ? this.#editorHtml() : ''}</div>`;
+    return `<div class="mm-body">${this.#headerHtml()}${this.#topHtml(moods)}${this.#listHtml(moods)}${this.draft ? this.#editorHtml() : ''}</div>`;
   }
 
   _replaceHTML(html, content) {
@@ -78,35 +80,57 @@ export class MoodsTab extends AbstractSidebarTab {
     el.dataset.mmBound = '1';
     el.addEventListener('change', (ev) => this.#onField(ev, true));
     el.addEventListener('input', (ev) => this.#onField(ev, false));
-    el.addEventListener('contextmenu', (ev) => {
-      const head = ev.target.closest?.('.mm-folderhead');
-      if (!head) return;
-      ev.preventDefault();
-      this.#editFolder(head.dataset.folder);
-    });
     el.addEventListener('dragstart', (ev) => {
-      const row = ev.target.closest?.('.mm-row[data-id]');
+      const row = ev.target.closest?.('.directory-item.entry[data-entry-id]');
       if (!row) return;
-      ev.dataTransfer.setData('text/plain', `mellow-moods:${row.dataset.id}`);
+      ev.dataTransfer.setData('text/plain', `mellow-moods:${row.dataset.entryId}`);
       ev.dataTransfer.effectAllowed = 'move';
     });
+    // Same feedback as Foundry's directories: the folder under the cursor gets "droptarget".
     const zone = (ev) => ev.target.closest?.('[data-drop]');
+    const mark = (z) => el.querySelectorAll('.droptarget').forEach(x => x.classList.toggle('droptarget', x === z?.closest('.folder')));
     el.addEventListener('dragover', (ev) => {
       const z = zone(ev);
       if (!z) return;
       ev.preventDefault();
-      el.querySelectorAll('.mm-over').forEach(x => x !== z && x.classList.remove('mm-over'));
-      z.classList.add('mm-over');
+      mark(z);
+      z.closest('.folder')?.classList.add('droptarget');
     });
-    el.addEventListener('dragleave', (ev) => { if (ev.target === zone(ev)) ev.target.classList.remove('mm-over'); });
+    el.addEventListener('dragend', () => mark(null));
     el.addEventListener('drop', (ev) => {
       const z = zone(ev);
-      el.querySelectorAll('.mm-over').forEach(x => x.classList.remove('mm-over'));
+      mark(null);
       const data = ev.dataTransfer?.getData('text/plain') ?? '';
       if (!z || !data.startsWith('mellow-moods:')) return;
       ev.preventDefault();
       this.#moveMood(data.slice('mellow-moods:'.length), z.dataset.drop);
     });
+    // Right-click a folder: Foundry's own context menu.
+    const CM = foundry.applications.ux?.ContextMenu?.implementation ?? foundry.applications.ux?.ContextMenu;
+    if (CM) {
+      new CM(el, '.folder-header', [
+        { label: 'MOODS.Folder.Edit', icon: icon('fa-solid fa-edit'), onClick: (_e, h) => this.#editFolder(h.dataset.folder),
+          callback: (h) => this.#editFolder((h?.[0] ?? h).dataset.folder), name: 'MOODS.Folder.Edit' },
+        { label: 'MOODS.Folder.Delete', icon: icon('fa-solid fa-trash'), onClick: (_e, h) => this.#deleteFolder(h.dataset.folder),
+          callback: (h) => this.#deleteFolder((h?.[0] ?? h).dataset.folder), name: 'MOODS.Folder.Delete' }
+      ], { jQuery: false, fixed: true });
+    }
+  }
+
+
+  #headerHtml() {
+    return `
+      <header class="directory-header">
+        <div class="header-actions action-buttons flexrow">
+          <button type="button" class="create-entry" data-action="newMood" data-tooltip="${esc(t('Tab.NewFromPlaying'))}"><i class="fa-solid fa-masks-theater"></i><span>${t('Tab.CreateMood')}</span></button>
+          <button type="button" class="create-folder" data-action="newFolder"><i class="fa-solid fa-folder"></i><span>${t('Folder.New')}</span></button>
+        </div>
+        <search>
+          <i class="fa-solid fa-magnifying-glass" inert></i>
+          <input type="search" data-field="search" value="${esc(this.search)}" placeholder="${esc(t('Tab.Search'))}" autocomplete="off" aria-label="${esc(t('Tab.Search'))}">
+          <button type="button" class="inline-control icon fa-solid fa-folder-tree" data-action="collapseFolders" data-tooltip="${esc(t('Folder.CollapseAll'))}" aria-label="${esc(t('Folder.CollapseAll'))}"></button>
+        </search>
+      </header>`;
   }
 
   #topHtml(moods) {
@@ -126,13 +150,14 @@ export class MoodsTab extends AbstractSidebarTab {
   }
 
   #rowHtml(m, active, sets) {
+    const playing = m.id === active;
     return `
-      <li class="mm-row${m.id === this.selId ? ' selected' : ''}${m.id === active ? ' active' : ''}" draggable="true" data-id="${esc(m.id)}">
-        <button type="button" class="mm-pick" data-action="select" data-id="${esc(m.id)}">
-          ${m.img ? `<img src="${esc(m.img)}" alt="">` : '<i class="mm-noimg fa-solid fa-masks-theater"></i>'}
-          <span class="mm-text"><strong>${esc(m.name)}${m.id === active ? ` <em>${t('Tab.Playing')}</em>` : ''}</strong><span>${esc(summary(m, sets))}</span></span>
-        </button>
-        ${m.id === active
+      <li class="directory-item entry document flexrow mm-row${m.id === this.selId ? ' active' : ''}${playing ? ' mm-playing' : ''}" draggable="true" data-entry-id="${esc(m.id)}" data-name="${esc(m.name.toLowerCase())}">
+        ${m.img ? `<img class="thumbnail" src="${esc(m.img)}" alt="">` : '<i class="thumbnail mm-noimg fa-solid fa-masks-theater"></i>'}
+        <a class="entry-name mm-pick" data-action="select" data-id="${esc(m.id)}">
+          <strong>${esc(m.name)}${playing ? ` <em>${t('Tab.Playing')}</em>` : ''}</strong><span>${esc(summary(m, sets))}</span>
+        </a>
+        ${playing
           ? `<button type="button" class="mm-icon mm-running" data-action="stop" data-tooltip="${esc(t('Manager.Stop'))}" aria-label="${esc(t('Manager.Stop'))} ${esc(m.name)}"><i class="fa-solid fa-stop"></i></button>`
           : `<button type="button" class="mm-icon" data-action="play" data-id="${esc(m.id)}" aria-label="${esc(t('Manager.Play'))} ${esc(m.name)}"><i class="fa-solid fa-play"></i></button>`}
       </li>`;
@@ -141,27 +166,33 @@ export class MoodsTab extends AbstractSidebarTab {
   #listHtml(moods) {
     const active = getActiveId();
     const sets = getCombatSets();
-    const folders = getFolders();
+    const byName = (a, b) => a.name.localeCompare(b.name);
+    const folders = getFolders().sort(byName);
     const ids = new Set(folders.map(f => f.id));
     const closed = getCollapsed();
-    const root = moods.filter(m => !ids.has(m.folder));
+    const q = this.search.trim().toLowerCase();
+    const hit = (m) => !q || m.name.toLowerCase().includes(q);
+    const sorted = [...moods].sort(byName);
     const blocks = folders.map(f => {
-      const inside = moods.filter(m => m.folder === f.id);
-      const open = !closed.has(f.id);
+      const inside = sorted.filter(m => m.folder === f.id);
+      const shown = inside.filter(hit);
+      if (q && !shown.length && !f.name.toLowerCase().includes(q)) return '';
+      const open = q ? true : !closed.has(f.id);
       return `
-        <li class="mm-folder${open ? '' : ' closed'}">
-          <button type="button" class="mm-folderhead" data-action="toggleFolder" data-folder="${esc(f.id)}" data-drop="${esc(f.id)}" aria-expanded="${open}" data-tooltip="${esc(t('Folder.Hint'))}">
-            <i class="fa-solid ${open ? 'fa-folder-open' : 'fa-folder'}"></i><span>${esc(f.name)}</span><small>${inside.length}</small>
-          </button>
-          ${open ? `<ul class="mm-list mm-inner" data-drop="${esc(f.id)}">${inside.map(m => this.#rowHtml(m, active, sets)).join('') || `<li class="mm-dropnote">${t('Folder.Empty')}</li>`}</ul>` : ''}
+        <li class="directory-item folder flexcol${open ? ' expanded' : ''}" data-folder-id="${esc(f.id)}"${f.color ? ` style="--sidebar-folder-color: ${esc(f.color)}"` : ''}>
+          <header class="folder-header flexrow" data-action="toggleFolder" data-folder="${esc(f.id)}" data-drop="${esc(f.id)}">
+            <i class="fa-solid fa-folder-open fa-fw"></i>
+            <strong class="folder-name">${esc(f.name)}</strong>
+            <button type="button" class="create-button create-entry icon-plus" data-action="newMood" data-folder="${esc(f.id)}" data-tooltip="${esc(t('Tab.CreateMood'))}" aria-label="${esc(t('Tab.CreateMood'))}"><i class="fa-solid fa-masks-theater"></i></button>
+          </header>
+          <ol class="subdirectory" data-drop="${esc(f.id)}">${(q ? shown : inside).map(m => this.#rowHtml(m, active, sets)).join('')}</ol>
         </li>`;
     }).join('');
+    const root = sorted.filter(m => !ids.has(m.folder) && hit(m)).map(m => this.#rowHtml(m, active, sets)).join('');
     const any = moods.length || folders.length;
     return `
-      ${any ? `<ul class="mm-list" data-drop="">${blocks}${root.map(m => this.#rowHtml(m, active, sets)).join('')}</ul>` : `<p class="mm-empty">${t('Manager.Empty')}</p>`}
+      ${any ? `<ol class="directory-list" data-drop="">${blocks}${root}</ol>` : `<p class="mm-empty">${t('Manager.Empty')}</p>`}
       <div class="mm-bar">
-        <button type="button" data-action="newMood" data-tooltip="${esc(t('Tab.NewFromPlaying'))}"><i class="fa-solid fa-plus"></i> ${t('Tab.New')}</button>
-        <button type="button" class="mm-icon" data-action="newFolder" data-tooltip="${esc(t('Folder.New'))}" aria-label="${esc(t('Folder.New'))}"><i class="fa-solid fa-folder-plus"></i></button>
         <button type="button" class="mm-icon" data-action="importMoods" data-tooltip="${esc(t('Manager.Import'))}" aria-label="${esc(t('Manager.Import'))}"><i class="fa-solid fa-file-import"></i></button>
         <button type="button" class="mm-icon" data-action="exportMoods" data-tooltip="${esc(t('Manager.Export'))}" aria-label="${esc(t('Manager.Export'))}"><i class="fa-solid fa-file-export"></i></button>
         <button type="button" class="mm-icon" data-action="macros" data-tooltip="${esc(t('Tab.CreateMacros'))}" aria-label="${esc(t('Tab.CreateMacros'))}"><i class="fa-solid fa-code"></i></button>
@@ -344,6 +375,11 @@ export class MoodsTab extends AbstractSidebarTab {
     const i = Number(el.dataset.i);
     const v = el.type === 'checkbox' ? el.checked : el.value;
 
+    if (field === 'search') {
+      if (committed) return;
+      this.search = String(v);
+      return this.#renderKeepingSearch();
+    }
     // Live labels while a slider moves; the draft is updated on "change".
     if (!committed) {
       if (el.type === 'range') el.nextElementSibling?.classList.contains('mm-num') && (el.nextElementSibling.textContent = `${v}%`);
@@ -417,38 +453,52 @@ export class MoodsTab extends AbstractSidebarTab {
     await saveMoods(list);
   }
 
-  /** Right-click on a folder: rename it, or delete it (its moods move out, nothing else is deleted). */
+  /** Re-render while typing in the search box, keeping focus and the caret. */
+  async #renderKeepingSearch() {
+    await this.render();
+    const input = this.element?.querySelector('input[data-field="search"]');
+    if (input) { input.focus(); const n = input.value.length; input.setSelectionRange(n, n); }
+  }
+
+  /** Folder → Edit: name and color, as in Foundry's folder sheet. */
   async #editFolder(id) {
     const f = getFolders().find(x => x.id === id);
     if (!f) return;
-    const result = await foundry.applications.api.DialogV2.wait({
+    const result = await foundry.applications.api.DialogV2.prompt({
       window: { title: t('Folder.Edit'), icon: 'fa-solid fa-folder' },
-      content: `<label class="mm-dlgline">${t('Tab.Name')} <input type="text" name="name" value="${esc(f.name)}" autofocus></label>`,
-      buttons: [
-        { action: 'save', label: t('Tab.Save'), icon: 'fa-solid fa-check', default: true, callback: (_e, b) => ({ name: b.form.elements.name.value.trim() }) },
-        { action: 'delete', label: t('Folder.Delete'), icon: 'fa-solid fa-trash', callback: () => ({ delete: true }) }
-      ],
+      content: `<div class="form-group"><label>${t('Tab.Name')}</label><div class="form-fields"><input type="text" name="name" value="${esc(f.name)}" autofocus></div></div>
+        <div class="form-group"><label>${t('Tab.Color')}</label><div class="form-fields"><input type="color" name="color" value="${esc(f.color || '#000000')}"></div></div>`,
+      ok: { label: t('Tab.Save'), icon: 'fa-solid fa-check', callback: (_e, b) => ({ name: b.form.elements.name.value.trim(), color: b.form.elements.color.value }) },
       rejectClose: false
     });
-    if (!result) return;
-    if (result.delete) {
-      const ok = await foundry.applications.api.DialogV2.confirm({
-        window: { title: t('Folder.Delete') }, content: `<p>${t('Folder.DeleteConfirm', { name: esc(f.name) })}</p>`, rejectClose: false
-      });
-      if (!ok) return;
-      const moods = getMoods();
-      if (moods.some(m => m.folder === id)) await saveMoods(moods.map(m => (m.folder === id ? { ...m, folder: '' } : m)));
-      if (this.draft?.folder === id) this.draft.folder = '';
-      await saveFolders(getFolders().filter(x => x.id !== id));
-      return;
-    }
-    if (result.name && result.name !== f.name) await saveFolders(getFolders().map(x => (x.id === id ? { ...x, name: result.name } : x)));
+    if (!result?.name) return;
+    const color = result.color === '#000000' ? '' : result.color;
+    await saveFolders(getFolders().map(x => (x.id === id ? { ...x, name: result.name, color } : x)));
+  }
+
+  /** Folder → Delete: the folder goes; its moods are kept and move out of it. */
+  async #deleteFolder(id) {
+    const f = getFolders().find(x => x.id === id);
+    if (!f) return;
+    const ok = await foundry.applications.api.DialogV2.confirm({
+      window: { title: t('Folder.Delete') }, content: `<p>${t('Folder.DeleteConfirm', { name: esc(f.name) })}</p>`, rejectClose: false
+    });
+    if (!ok) return;
+    const moods = getMoods();
+    if (moods.some(m => m.folder === id)) await saveMoods(moods.map(m => (m.folder === id ? { ...m, folder: '' } : m)));
+    if (this.draft?.folder === id) this.draft.folder = '';
+    await saveFolders(getFolders().filter(x => x.id !== id));
+  }
+
+  static async #onCollapseAll() {
+    await setCollapsed(new Set(getFolders().map(f => f.id)));
+    this.render();
   }
 
   static async #onNewFolder() {
     const name = await foundry.applications.api.DialogV2.prompt({
       window: { title: t('Folder.New'), icon: 'fa-solid fa-folder-plus' },
-      content: `<label class="mm-dlgline">${t('Tab.Name')} <input type="text" name="name" value="${esc(t('Folder.NewName'))}" autofocus></label>`,
+      content: `<div class="form-group"><label>${t('Tab.Name')}</label><div class="form-fields"><input type="text" name="name" value="${esc(t('Folder.NewName'))}" autofocus></div></div>`,
       ok: { label: t('Folder.Create'), callback: (_e, b) => b.form.elements.name.value.trim() },
       rejectClose: false
     });
@@ -479,11 +529,12 @@ export class MoodsTab extends AbstractSidebarTab {
     this.render();
   }
 
-  static async #onNew() {
+  static async #onNew(_ev, el) {
     if (!(await this.#confirmDiscard())) return;
     const base = playingNow();
     const name = t('Tab.NewName');
-    const draft = normalizeMood({ ...base, id: uniqueKey(slugify(name), getMoods().map(m => m.id)), name });
+    const folder = el?.dataset?.folder ?? '';
+    const draft = normalizeMood({ ...base, id: uniqueKey(slugify(name), getMoods().map(m => m.id)), name, folder });
     Object.assign(this, { selId: draft.id, draft, dirty: true, picker: false, copying: null });
     this.render();
   }
@@ -597,6 +648,11 @@ export class MoodsTab extends AbstractSidebarTab {
 }
 
 /* ---------- helpers ---------- */
+
+/** Context-menu icon: v14 wants the classes, v13 an <i> element. */
+function icon(cls) {
+  return (game.release?.generation ?? 14) >= 14 ? cls : `<i class="${cls}"></i>`;
+}
 
 function soundVolume(l) {
   const p = game.playlists.getName(l.playlist);

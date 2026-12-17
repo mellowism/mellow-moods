@@ -3,7 +3,6 @@
 export const CSS = `
 /* No display rule on the tab itself: Foundry hides inactive tabs, and that must win. */
 .mm-tab { overflow-y: auto; }
-.mm-tab .mm-body { display: flex; flex-direction: column; gap: 10px; padding: 8px; }
 .mm-tab button { white-space: nowrap; }
 .mm-tab .mm-empty { opacity: 0.8; margin: 4px 0; }
 .mm-tab .mm-top { display: flex; align-items: flex-end; gap: 6px; }
@@ -12,20 +11,7 @@ export const CSS = `
 .mm-tab .mm-combat { display: flex; align-items: center; gap: 4px; font-size: var(--font-size-12, 12px); }
 .mm-tab .mm-combat > span { flex: 1; }
 .mm-tab .mm-combat .mm-small { padding: 0 7px; }
-.mm-tab .mm-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
-.mm-tab .mm-row { display: flex; align-items: center; gap: 4px; border-radius: 4px; border: 1px solid transparent; }
-.mm-tab .mm-row.selected { border-color: var(--color-border-highlight, #ff6400); background: rgba(255, 255, 255, 0.04); }
-.mm-tab .mm-pick { all: unset; cursor: pointer; flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 3px 4px; }
-.mm-tab .mm-pick:focus-visible { outline: 2px solid var(--color-border-highlight, #ff6400); }
-.mm-tab .mm-pick img, .mm-tab .mm-noimg { width: 34px; height: 34px; flex: 0 0 34px; border: 0; object-fit: contain; }
-.mm-tab .mm-noimg { display: flex; align-items: center; justify-content: center; font-size: 18px; opacity: 0.5; }
-.mm-tab .mm-text { min-width: 0; display: flex; flex-direction: column; }
-.mm-tab .mm-text strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.mm-tab .mm-text em { font-style: normal; font-weight: normal; color: var(--color-warm-2, #ff9a3c); font-size: var(--font-size-12, 12px); }
-.mm-tab .mm-text > span { opacity: 0.75; font-size: var(--font-size-12, 12px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mm-tab .mm-icon { flex: 0 0 32px; width: 32px; padding: 0; justify-content: center; }
-.mm-tab .mm-bar { display: flex; gap: 4px; }
-.mm-tab .mm-bar > button:first-child { flex: 1; min-width: 0; }
 .mm-tab .mm-editor { display: flex; flex-direction: column; gap: 12px; border-top: 1px solid var(--color-border, #444); padding-top: 10px; }
 .mm-tab .mm-head { display: flex; align-items: flex-end; gap: 6px; }
 .mm-tab .mm-grow { flex: 1; }
@@ -64,10 +50,6 @@ export const CSS = `
 .mm-tab .mm-note { opacity: 0.75; font-size: var(--font-size-12, 12px); margin: 0; white-space: nowrap; }
 .mm-tab p.mm-note { white-space: normal; }
 .mm-tab .mm-copy { display: flex; flex-direction: column; gap: 4px; padding: 6px; border: 1px solid var(--color-border-highlight, #ff6400); border-radius: 4px; font-size: var(--font-size-12, 12px); }
-.mm-tab .mm-row2 { display: flex; gap: 4px; }
-.mm-tab .mm-row2 input { flex: 1; min-width: 0; }
-.mm-tab .mm-row2 button { flex: 0 0 auto; width: auto; }
-.mm-tab .mm-picker { display: flex; flex-direction: column; gap: 8px; padding: 6px; border: 1px solid var(--color-border, #444); border-radius: 4px; }
 .mm-tab .mm-group h4 { margin: 0 0 4px; border: 0; font-size: var(--font-size-13, 13px); font-weight: 600; }
 .mm-tab .mm-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
 .mm-tab .mm-tile { height: 56px; padding: 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: var(--font-size-11, 11px); line-height: 1.1; white-space: normal; text-align: center; }
@@ -83,25 +65,32 @@ export const CSS = `
 .mm-tab .mm-running { border-color: var(--color-border-highlight, #ff6400); color: var(--color-warm-2, #ff9a3c); }
 .mm-tab p.mm-note .mm-small { margin-left: 4px; height: 22px; line-height: 20px; }
 .mm-tab .mm-combat .mm-gear { padding: 0 6px; }
-.mm-tab .mm-folder { list-style: none; display: flex; flex-direction: column; gap: 2px; }
-.mm-tab .mm-folderhead { all: unset; cursor: pointer; display: flex; align-items: center; gap: 6px; padding: 4px 6px; border-radius: 4px; background: rgba(255, 255, 255, 0.06); font-weight: 600; }
-.mm-tab .mm-folderhead span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.mm-tab .mm-folderhead small { opacity: 0.6; font-weight: normal; }
-.mm-tab .mm-folderhead:focus-visible { outline: 2px solid var(--color-border-highlight, #ff6400); }
-.mm-tab .mm-inner { padding-left: 10px; border-left: 1px solid var(--color-border, #444); margin-left: 8px; min-height: 8px; }
-.mm-tab .mm-dropnote { list-style: none; opacity: 0.6; font-size: var(--font-size-12, 12px); padding: 4px; }
-.mm-tab .mm-over { outline: 1px dashed var(--color-border-highlight, #ff6400); outline-offset: -1px; }
-.mm-tab .mm-row[draggable=true] { cursor: grab; }
-.mm-dlgline { display: flex; align-items: center; gap: 8px; }
-.mm-dlgline input { flex: 1; }
-.mm-sets .mm-sets-body { display: flex; flex-direction: column; gap: 8px; padding: 8px; }
-.mm-sets table { width: 100%; border-collapse: collapse; table-layout: fixed; }
-.mm-sets th { text-align: left; font-size: var(--font-size-12, 12px); font-weight: 600; padding: 2px; }
-.mm-sets th:first-child { width: 22%; }
-.mm-sets th:last-child { width: 28px; }
-.mm-sets td { padding: 2px; }
+/* List: Foundry's own directory classes do the look; these only fit our two-line entries. */
+.mm-tab .mm-body { display: flex; flex-direction: column; gap: 8px; padding: 0 0 8px; }
+.mm-tab .mm-body > :is(.mm-top, .mm-combat, .mm-bar, .mm-editor, .mm-empty) { margin-inline: 8px; }
+.mm-tab .directory-header { margin-block: 8px 0; }
+.mm-tab .directory-list { flex: none; overflow: visible; list-style: none; margin: 0; padding: 0; }
+.mm-tab .subdirectory { list-style: none; margin: 0; padding: 0; min-height: 6px; }
+.mm-tab .directory-item.entry { align-items: center; padding-right: 4px; cursor: grab; }
+.mm-tab .directory-item .thumbnail { flex: 0 0 var(--sidebar-item-height, 48px); }
+.mm-tab .mm-noimg { display: flex; align-items: center; justify-content: center; height: var(--sidebar-item-height, 48px); font-size: 20px; opacity: 0.5; }
+.mm-tab .mm-pick { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; line-height: 1.25; cursor: pointer; }
+.mm-tab .mm-pick strong { font-weight: normal; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mm-tab .mm-pick em { font-style: normal; color: var(--color-warm-2, #ff9a3c); font-size: var(--font-size-12, 12px); }
+.mm-tab .mm-pick > span { opacity: 0.7; font-size: var(--font-size-12, 12px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mm-tab .folder-header { cursor: pointer; }
+.mm-tab .mm-bar { display: flex; gap: 4px; justify-content: flex-end; }
+.mm-sets .mm-sets-body { display: flex; flex-direction: column; gap: 10px; padding: 4px; }
+.mm-sets table { width: 100%; border-collapse: separate; border-spacing: 4px; table-layout: fixed; margin: 0; background: none; border: 0; }
+.mm-sets thead tr, .mm-sets tbody tr { background: none !important; }
+.mm-sets th { text-align: left; font-size: var(--font-size-12, 12px); font-weight: 600; padding: 0 2px; background: none; }
+.mm-sets th:first-child { width: 16%; }
+.mm-sets th:last-child { width: 26px; }
+.mm-sets td { padding: 0; }
 .mm-sets td select, .mm-sets td input { width: 100%; }
+.mm-sets td input:disabled { font-weight: 600; opacity: 1; }
 .mm-sets .mm-x { all: unset; cursor: pointer; display: flex; align-items: center; justify-content: center; width: 22px; height: 22px; opacity: 0.7; }
+.mm-sets .mm-x:hover { opacity: 1; }
 .mm-sets .mm-note { opacity: 0.75; font-size: var(--font-size-12, 12px); margin: 0; }
 .mm-sets .mm-sets-foot { display: flex; gap: 6px; justify-content: space-between; }
 .mm-sets .mm-sets-foot button { flex: 0 0 auto; width: auto; }

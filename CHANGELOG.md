@@ -2,6 +2,13 @@
 
 All notable changes to Mellow Moods are documented here.
 
+## [0.6.1] — 2026-12-17
+
+### Changed
+- **The Moods tab looks and works like Foundry's own directories** (Scenes, Journal): *Create Mood* and *Create Folder* on top, a search box, *Collapse all folders*, Foundry's folder headers with a create button for a mood in that folder, and Foundry's right-click menu on folders (Edit: name and color; Delete).
+- Moods and folders are sorted by name.
+- **Combat music** window: wider, so playlist names fit; the full name shows on hover.
+
 ## [0.6.0] — 2026-12-17
 
 ### Added

@@ -45,10 +45,10 @@ The new mood's sound starts before the old one stops. Give your ambience and mus
 - **This scene:** the mood that starts when the active scene is activated.
 - **Combat music:** Tension, Fight, Boss and End (see below). The gear sets up the combat sets.
 - **The list:** ▶ plays a mood, ■ stops the one that plays. Click a mood to edit it underneath. Changes stay unsaved until **Save**; ▶ next to Save tries them first.
-- **New** makes a mood from what plays now; **Copy what's playing** does the same inside the mood you edit.
+- **Create Mood** makes a mood from what plays now (the + on a folder makes it inside that folder); **Copy what's playing** does the same inside the mood you edit.
 - **Copy from scene** (Effects): set up effects in FXMaster with every option it has (color, speed …), then copy them into the mood under a name. Named effects appear under **Saved** in **+ Effect** for other moods. Copying again with the same name replaces it.
-- **Folders:** the folder button makes one. Drag moods into a folder; click a folder to open or close it, right-click to rename or delete it (its moods are kept). Folders only organise the list.
-- Under the list: New, New folder, Import, Export and Macros.
+- **Create Mood**, **Create Folder** and the search box work as in Foundry's own sidebar. Drag moods into a folder; click a folder to open or close it; right-click it to edit its name and color or delete it (its moods are kept). Folders only organise the list.
+- Under the list: Import, Export and Macros.
 
 ## Combat music
 

@@ -120,14 +120,12 @@
   "MOODS.Macros.CombatName": "Combat: {name}",
   "MOODS.Tab.Combat": "Combat",
   "MOODS.Tab.CombatHint": "Which combat set plays when you press Tension, Fight, Boss or End.",
-  "MOODS.Folder.New": "New folder",
+  "MOODS.Folder.New": "Create Folder",
   "MOODS.Folder.NewName": "New folder",
   "MOODS.Folder.Create": "Create",
   "MOODS.Folder.Edit": "Edit folder",
   "MOODS.Folder.Delete": "Delete folder",
   "MOODS.Folder.DeleteConfirm": "Delete the folder «{name}»? Its moods are kept and move out of it.",
-  "MOODS.Folder.Empty": "Drag moods here.",
-  "MOODS.Folder.Hint": "Click to open or close. Right-click to rename or delete.",
   "MOODS.Sets.Title": "Combat music",
   "MOODS.Sets.Hint": "Pick the playlist for each combat state. A mood chooses its set in the editor; an empty slot uses Default.",
   "MOODS.Sets.Slot.tension": "Tension",
@@ -138,5 +136,8 @@
   "MOODS.Sets.NewName": "New set",
   "MOODS.Sets.Remove": "Remove set",
   "MOODS.Sets.RemoveUsed": "«{name}» is used by: {list}. They go back to Default.",
-  "MOODS.Sets.Saved": "Combat music saved."
+  "MOODS.Sets.Saved": "Combat music saved.",
+  "MOODS.Tab.CreateMood": "Create Mood",
+  "MOODS.Tab.Search": "Search Moods",
+  "MOODS.Folder.CollapseAll": "Collapse all folders"
 }

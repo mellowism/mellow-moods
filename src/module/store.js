@@ -216,7 +216,8 @@ export function uniqueKey(base, taken) {
 function normFolder(f) {
   const name = str(f?.name);
   if (!name) return null;
-  return { id: str(f.id) || slugify(name), name };
+  const color = /^#[0-9a-f]{6}$/i.test(str(f.color)) ? str(f.color).toLowerCase() : '';
+  return { id: str(f.id) || slugify(name), name, color };
 }
 
 export function getFolders() {
