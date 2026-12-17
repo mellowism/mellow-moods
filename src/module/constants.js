@@ -4,8 +4,17 @@ export const SETTING = {
   MOODS: 'moods',       // { list: Mood[] }
   ACTIVE: 'active',     // id of the active mood, '' when none
   LIBRARY: 'library',   // { list: SavedEffect[] } — named effects copied from a scene
-  WEBHOOK: 'webhook'    // room-light webhook URL (one for all moods)
+  WEBHOOK: 'webhook',   // room-light webhook URL (one for all moods)
+  FOLDERS: 'folders',   // { list: Folder[] } — folders in the Moods tab (organising only)
+  COLLAPSED: 'collapsed', // client: ids of folders this user has closed
+  COMBAT_SETS: 'combatSets' // { list: CombatSet[], init: true } — combat music per area
 };
+
+/** Combat music slots of a combat set, in order. */
+export const SLOTS = ['tension', 'combat', 'boss', 'after'];
+
+/** The combat set every mood falls back to. Always there, can't be deleted. */
+export const DEFAULT_SET = 'default';
 
 /** Room-light effects a mood can send. */
 export const ROOM_EFFECTS = ['off', 'steady', 'candle', 'fire', 'pulse'];

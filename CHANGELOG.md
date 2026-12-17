@@ -2,6 +2,17 @@
 
 All notable changes to Mellow Moods are documented here.
 
+## [0.6.0] — 2026-12-17
+
+### Added
+- **Folders** in the Moods tab: the folder button makes one; drag moods in; click to open or close (remembered per user); right-click to rename or delete (the moods are kept). Folders only organise the list.
+- **Combat sets** (gear next to the combat buttons): name the playlist for Tension, Fight, Boss and After yourself, any playlist whatever its name. Each mood picks its set; an empty slot uses the Default set. `api.combatSets()`.
+- Export and Import carry folders and combat sets.
+
+### Changed
+- The mood's **Tag** field is now **Combat**, a list of your combat sets. Combat music no longer depends on playlist names.
+- Upgrading: the first time, one set per area is made from playlists named `<area> - Tension/Combat/Boss/Explore`, and each mood's old tag becomes its set, so nothing changes at the table. A new set named like an area fills its empty slots from such playlists.
+
 ## [0.5.0] — 2026-12-16
 
 ### Added

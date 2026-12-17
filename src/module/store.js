@@ -1,4 +1,4 @@
-import { MODULE_ID, SETTING, ROOM_EFFECTS, STRENGTH, RANDOM_EVERY } from './constants.js';
+import { MODULE_ID, SETTING, ROOM_EFFECTS, STRENGTH, RANDOM_EVERY, SLOTS, DEFAULT_SET } from './constants.js';
 
 /**
  * A mood, as stored (world setting) and as exported/imported (JSON):
@@ -6,7 +6,9 @@ import { MODULE_ID, SETTING, ROOM_EFFECTS, STRENGTH, RANDOM_EVERY } from './cons
  *   id        stable key, used by macros: api.mood("cave")
  *   name      shown in lists and notifications
  *   img       icon path (optional)
- *   tag       free text, e.g. an area name other macros can read (optional)
+ *   folder    id of the folder it sits in, '' = no folder (organising only)
+ *   combat    id of its combat set (combat music), '' = the Default set.
+ *             Files from before 0.6 have tag ("Town") instead: read as combat set "town".
  *   ambience  playlist name — environment channel, one at a time
  *   music     playlist name (optional) — stops whenever the mood changes
  *   layers    [{ playlist, sound, volume, mode, every }] — single sounds on top (UI: "Sounds").
@@ -91,7 +93,8 @@ export function normalizeMood(raw) {
     id: str(raw.id) || slugify(name),
     name,
     img: str(raw.img),
-    tag: str(raw.tag),
+    folder: str(raw.folder),
+    combat: Object.hasOwn(raw, 'combat') ? str(raw.combat) : (str(raw.tag) ? slugify(raw.tag) : ''),
     ambience: str(raw.ambience),
     music: str(raw.music),
     layers: (Array.isArray(raw.layers) ? raw.layers : []).map(normLayer).filter(Boolean),
@@ -206,4 +209,128 @@ export function uniqueKey(base, taken) {
   let i = 2;
   while (set.has(`${base}-${i}`)) i++;
   return `${base}-${i}`;
+}
+
+/* ---------- folders (organising only) ---------- */
+
+function normFolder(f) {
+  const name = str(f?.name);
+  if (!name) return null;
+  return { id: str(f.id) || slugify(name), name };
+}
+
+export function getFolders() {
+  let stored;
+  try { stored = game.settings.get(MODULE_ID, SETTING.FOLDERS); } catch (_) { stored = null; }
+  const seen = new Set();
+  return (Array.isArray(stored?.list) ? stored.list : []).map(normFolder).filter(f => f && !seen.has(f.id) && seen.add(f.id));
+}
+
+export async function saveFolders(list) {
+  const seen = new Set();
+  const clean = list.map(normFolder).filter(f => f && !seen.has(f.id) && seen.add(f.id));
+  await game.settings.set(MODULE_ID, SETTING.FOLDERS, { list: clean });
+  return clean;
+}
+
+export async function mergeFolders(incoming) {
+  const byId = new Map(getFolders().map(f => [f.id, f]));
+  for (const f of (incoming ?? []).map(normFolder).filter(Boolean)) byId.set(f.id, f);
+  await saveFolders([...byId.values()]);
+}
+
+/** Folder ids this user has closed (client setting). */
+export function getCollapsed() {
+  try { return new Set(game.settings.get(MODULE_ID, SETTING.COLLAPSED) ?? []); } catch (_) { return new Set(); }
+}
+
+export function setCollapsed(set) {
+  return game.settings.set(MODULE_ID, SETTING.COLLAPSED, [...set]);
+}
+
+/* ---------- combat sets: combat music per area ---------- */
+
+/**
+ * A combat set names the playlist for each combat state:
+ *   { id, name, tension, combat, boss, after }   playlist names, '' = use the Default set's
+ * The set "default" always exists. Playlists are referenced by name, so a file works in
+ * another world.
+ */
+function normSet(s) {
+  const name = str(s?.name);
+  if (!name) return null;
+  const set = { id: str(s.id) || slugify(name), name };
+  for (const k of SLOTS) set[k] = str(s[k]);
+  return set;
+}
+
+function withDefault(list) {
+  if (list.some(s => s.id === DEFAULT_SET)) return list;
+  return [{ id: DEFAULT_SET, name: 'Default', tension: '', combat: '', boss: '', after: '' }, ...list];
+}
+
+function storedSets() {
+  try { return game.settings.get(MODULE_ID, SETTING.COMBAT_SETS); } catch (_) { return null; }
+}
+
+export function getCombatSets() {
+  const stored = storedSets();
+  const seen = new Set();
+  const list = (Array.isArray(stored?.list) ? stored.list : []).map(normSet).filter(s => s && !seen.has(s.id) && seen.add(s.id));
+  const sets = withDefault(list);
+  // Default first, the rest by name.
+  return [sets.find(s => s.id === DEFAULT_SET), ...sets.filter(s => s.id !== DEFAULT_SET).sort((a, b) => a.name.localeCompare(b.name))];
+}
+
+export function getCombatSet(id) {
+  return getCombatSets().find(s => s.id === (id || DEFAULT_SET)) ?? null;
+}
+
+export async function saveCombatSets(list) {
+  const seen = new Set();
+  const clean = withDefault(list.map(normSet).filter(s => s && !seen.has(s.id) && seen.add(s.id)));
+  await game.settings.set(MODULE_ID, SETTING.COMBAT_SETS, { list: clean, init: true });
+  return clean;
+}
+
+export async function mergeCombatSets(incoming) {
+  const byId = new Map(getCombatSets().map(s => [s.id, s]));
+  for (const s of (incoming ?? []).map(normSet).filter(Boolean)) byId.set(s.id, s);
+  await saveCombatSets([...byId.values()]);
+}
+
+/** Old playlist names, kept so sets built from them fill in: "Town - Explore" is the After slot. */
+const SLOT_WORDS = { tension: ['Tension'], combat: ['Combat'], boss: ['Boss'], after: ['After', 'Explore'] };
+
+/** A set's slots, filled from music playlists named "<name> - Tension" … (only empty slots). */
+export function autoFill(set) {
+  const out = { ...set };
+  const music = game.playlists?.filter?.(p => p.channel === 'music') ?? [];
+  for (const k of SLOTS) {
+    if (out[k]) continue;
+    const hit = SLOT_WORDS[k].map(w => music.find(p => p.name.toLowerCase() === `${set.name} - ${w}`.toLowerCase())).find(Boolean);
+    if (hit) out[k] = hit.name;
+  }
+  return out;
+}
+
+/**
+ * First run (no sets stored yet): one set per area found in playlist names
+ * ("Town - Combat" → set "Town"), plus Default from "Default - …". Returns true when saved.
+ */
+export async function initCombatSets() {
+  if (storedSets()?.init) return false;
+  const words = Object.values(SLOT_WORDS).flat().map(w => w.toLowerCase());
+  const areas = new Map();
+  for (const p of game.playlists ?? []) {
+    if (p.channel !== 'music') continue;
+    const i = p.name.lastIndexOf(' - ');
+    if (i <= 0 || !words.includes(p.name.slice(i + 3).trim().toLowerCase())) continue;
+    const area = p.name.slice(0, i).trim();
+    areas.set(slugify(area), area);
+  }
+  const sets = [...areas].map(([id, name]) => autoFill({ id, name, tension: '', combat: '', boss: '', after: '' }));
+  if (!sets.some(s => s.id === DEFAULT_SET)) sets.unshift(autoFill({ id: DEFAULT_SET, name: 'Default', tension: '', combat: '', boss: '', after: '' }));
+  await saveCombatSets(sets);
+  return true;
 }

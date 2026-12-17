@@ -1,6 +1,6 @@
 import { MODULE_ID, SETTING } from './constants.js';
 import { hasLightning } from './weather.js';
-import { getMood, getActiveId } from './store.js';
+import { getMood, getActiveId, getCombatSet } from './store.js';
 
 /**
  * Room light. The module sends what the mood wants — effect, color, brightness —
@@ -38,7 +38,7 @@ export function sendRoom(data) {
 export function roomPayload(mood, room = mood?.room) {
   if (!room) return null;
   return {
-    mood: mood?.id ?? '', name: mood?.name ?? '', tag: mood?.tag ?? '',
+    mood: mood?.id ?? '', name: mood?.name ?? '', tag: mood ? (getCombatSet(mood.combat)?.name ?? '') : '',
     effect: room.effect, color: room.color, brightness: room.brightness,
     // A sound with flash times the flashes itself (thunder follows); otherwise Home Assistant flashes on its own.
     lightning: hasLightning(mood?.weather) && !mood?.layers?.some(l => l.flash) ? 1 : 0, transition: 3

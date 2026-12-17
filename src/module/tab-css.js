@@ -82,4 +82,27 @@ export const CSS = `
 .mm-tab .mm-danger:hover { color: #ff8a7a; }
 .mm-tab .mm-running { border-color: var(--color-border-highlight, #ff6400); color: var(--color-warm-2, #ff9a3c); }
 .mm-tab p.mm-note .mm-small { margin-left: 4px; height: 22px; line-height: 20px; }
+.mm-tab .mm-combat .mm-gear { padding: 0 6px; }
+.mm-tab .mm-folder { list-style: none; display: flex; flex-direction: column; gap: 2px; }
+.mm-tab .mm-folderhead { all: unset; cursor: pointer; display: flex; align-items: center; gap: 6px; padding: 4px 6px; border-radius: 4px; background: rgba(255, 255, 255, 0.06); font-weight: 600; }
+.mm-tab .mm-folderhead span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mm-tab .mm-folderhead small { opacity: 0.6; font-weight: normal; }
+.mm-tab .mm-folderhead:focus-visible { outline: 2px solid var(--color-border-highlight, #ff6400); }
+.mm-tab .mm-inner { padding-left: 10px; border-left: 1px solid var(--color-border, #444); margin-left: 8px; min-height: 8px; }
+.mm-tab .mm-dropnote { list-style: none; opacity: 0.6; font-size: var(--font-size-12, 12px); padding: 4px; }
+.mm-tab .mm-over { outline: 1px dashed var(--color-border-highlight, #ff6400); outline-offset: -1px; }
+.mm-tab .mm-row[draggable=true] { cursor: grab; }
+.mm-dlgline { display: flex; align-items: center; gap: 8px; }
+.mm-dlgline input { flex: 1; }
+.mm-sets .mm-sets-body { display: flex; flex-direction: column; gap: 8px; padding: 8px; }
+.mm-sets table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.mm-sets th { text-align: left; font-size: var(--font-size-12, 12px); font-weight: 600; padding: 2px; }
+.mm-sets th:first-child { width: 22%; }
+.mm-sets th:last-child { width: 28px; }
+.mm-sets td { padding: 2px; }
+.mm-sets td select, .mm-sets td input { width: 100%; }
+.mm-sets .mm-x { all: unset; cursor: pointer; display: flex; align-items: center; justify-content: center; width: 22px; height: 22px; opacity: 0.7; }
+.mm-sets .mm-note { opacity: 0.75; font-size: var(--font-size-12, 12px); margin: 0; }
+.mm-sets .mm-sets-foot { display: flex; gap: 6px; justify-content: space-between; }
+.mm-sets .mm-sets-foot button { flex: 0 0 auto; width: auto; }
 `;

@@ -1,5 +1,7 @@
-import { MODULE_ID, ROOM_EFFECTS, RANDOM_EVERY, t, escapeHtml as esc } from './constants.js';
-import { getMoods, getMood, getActiveId, saveMoods, normalizeMood, getLibrary, putSaved, saveLibrary, uniqueKey, slugify } from './store.js';
+import { MODULE_ID, ROOM_EFFECTS, RANDOM_EVERY, DEFAULT_SET, t, escapeHtml as esc } from './constants.js';
+import { getMoods, getMood, getActiveId, saveMoods, normalizeMood, getLibrary, putSaved, saveLibrary, uniqueKey, slugify,
+  getFolders, saveFolders, getCollapsed, setCollapsed, getCombatSets } from './store.js';
+import { openCombatSets } from './combat-sets.js';
 import { mood } from './engine.js';
 import { hasWeather, fxCatalog, readSceneEffects } from './weather.js';
 import { webhookUrl, sendRoom, roomPayload } from './light.js';
@@ -34,7 +36,8 @@ export class MoodsTab extends AbstractSidebarTab {
       togglePicker: MoodsTab.#onTogglePicker, toggleEffect: MoodsTab.#onToggleEffect, removeEffect: MoodsTab.#onRemoveEffect,
       strength: MoodsTab.#onStrength, copyScene: MoodsTab.#onCopyScene, confirmCopy: MoodsTab.#onConfirmCopy, cancelCopy: MoodsTab.#onCancelCopy,
       roomEffect: MoodsTab.#onRoomEffect, dropLegacy: MoodsTab.#onDropLegacy, testLight: MoodsTab.#onTestLight, pickImg: MoodsTab.#onPickImg,
-      save: MoodsTab.#onSave, tryDraft: MoodsTab.#onTry, copyMood: MoodsTab.#onCopyMood, deleteMood: MoodsTab.#onDelete
+      save: MoodsTab.#onSave, tryDraft: MoodsTab.#onTry, copyMood: MoodsTab.#onCopyMood, deleteMood: MoodsTab.#onDelete,
+      newFolder: MoodsTab.#onNewFolder, toggleFolder: MoodsTab.#onToggleFolder, combatSets: () => openCombatSets()
     }
   };
 
@@ -75,6 +78,35 @@ export class MoodsTab extends AbstractSidebarTab {
     el.dataset.mmBound = '1';
     el.addEventListener('change', (ev) => this.#onField(ev, true));
     el.addEventListener('input', (ev) => this.#onField(ev, false));
+    el.addEventListener('contextmenu', (ev) => {
+      const head = ev.target.closest?.('.mm-folderhead');
+      if (!head) return;
+      ev.preventDefault();
+      this.#editFolder(head.dataset.folder);
+    });
+    el.addEventListener('dragstart', (ev) => {
+      const row = ev.target.closest?.('.mm-row[data-id]');
+      if (!row) return;
+      ev.dataTransfer.setData('text/plain', `mellow-moods:${row.dataset.id}`);
+      ev.dataTransfer.effectAllowed = 'move';
+    });
+    const zone = (ev) => ev.target.closest?.('[data-drop]');
+    el.addEventListener('dragover', (ev) => {
+      const z = zone(ev);
+      if (!z) return;
+      ev.preventDefault();
+      el.querySelectorAll('.mm-over').forEach(x => x !== z && x.classList.remove('mm-over'));
+      z.classList.add('mm-over');
+    });
+    el.addEventListener('dragleave', (ev) => { if (ev.target === zone(ev)) ev.target.classList.remove('mm-over'); });
+    el.addEventListener('drop', (ev) => {
+      const z = zone(ev);
+      el.querySelectorAll('.mm-over').forEach(x => x.classList.remove('mm-over'));
+      const data = ev.dataTransfer?.getData('text/plain') ?? '';
+      if (!z || !data.startsWith('mellow-moods:')) return;
+      ev.preventDefault();
+      this.#moveMood(data.slice('mellow-moods:'.length), z.dataset.drop);
+    });
   }
 
   #topHtml(moods) {
@@ -89,25 +121,47 @@ export class MoodsTab extends AbstractSidebarTab {
       </div>
       <div class="mm-combat" role="group" aria-label="${esc(t('Combat.Label'))}"><span>${t('Combat.Label')}</span>
         ${COMBAT_STATES.map(s => `<button type="button" class="mm-small" data-action="combat" data-v="${s}" data-tooltip="${esc(t(`Combat.Hint.${s}`))}">${t(`Combat.State.${s}`)}</button>`).join('')}
+        <button type="button" class="mm-small mm-gear" data-action="combatSets" data-tooltip="${esc(t('Sets.Title'))}" aria-label="${esc(t('Sets.Title'))}"><i class="fa-solid fa-gear"></i></button>
       </div>`;
   }
 
-  #listHtml(moods) {
-    const active = getActiveId();
-    const rows = moods.map(m => `
-      <li class="mm-row${m.id === this.selId ? ' selected' : ''}${m.id === active ? ' active' : ''}">
+  #rowHtml(m, active, sets) {
+    return `
+      <li class="mm-row${m.id === this.selId ? ' selected' : ''}${m.id === active ? ' active' : ''}" draggable="true" data-id="${esc(m.id)}">
         <button type="button" class="mm-pick" data-action="select" data-id="${esc(m.id)}">
           ${m.img ? `<img src="${esc(m.img)}" alt="">` : '<i class="mm-noimg fa-solid fa-masks-theater"></i>'}
-          <span class="mm-text"><strong>${esc(m.name)}${m.id === active ? ` <em>${t('Tab.Playing')}</em>` : ''}</strong><span>${esc(summary(m))}</span></span>
+          <span class="mm-text"><strong>${esc(m.name)}${m.id === active ? ` <em>${t('Tab.Playing')}</em>` : ''}</strong><span>${esc(summary(m, sets))}</span></span>
         </button>
         ${m.id === active
           ? `<button type="button" class="mm-icon mm-running" data-action="stop" data-tooltip="${esc(t('Manager.Stop'))}" aria-label="${esc(t('Manager.Stop'))} ${esc(m.name)}"><i class="fa-solid fa-stop"></i></button>`
           : `<button type="button" class="mm-icon" data-action="play" data-id="${esc(m.id)}" aria-label="${esc(t('Manager.Play'))} ${esc(m.name)}"><i class="fa-solid fa-play"></i></button>`}
-      </li>`).join('');
+      </li>`;
+  }
+
+  #listHtml(moods) {
+    const active = getActiveId();
+    const sets = getCombatSets();
+    const folders = getFolders();
+    const ids = new Set(folders.map(f => f.id));
+    const closed = getCollapsed();
+    const root = moods.filter(m => !ids.has(m.folder));
+    const blocks = folders.map(f => {
+      const inside = moods.filter(m => m.folder === f.id);
+      const open = !closed.has(f.id);
+      return `
+        <li class="mm-folder${open ? '' : ' closed'}">
+          <button type="button" class="mm-folderhead" data-action="toggleFolder" data-folder="${esc(f.id)}" data-drop="${esc(f.id)}" aria-expanded="${open}" data-tooltip="${esc(t('Folder.Hint'))}">
+            <i class="fa-solid ${open ? 'fa-folder-open' : 'fa-folder'}"></i><span>${esc(f.name)}</span><small>${inside.length}</small>
+          </button>
+          ${open ? `<ul class="mm-list mm-inner" data-drop="${esc(f.id)}">${inside.map(m => this.#rowHtml(m, active, sets)).join('') || `<li class="mm-dropnote">${t('Folder.Empty')}</li>`}</ul>` : ''}
+        </li>`;
+    }).join('');
+    const any = moods.length || folders.length;
     return `
-      ${moods.length ? `<ul class="mm-list">${rows}</ul>` : `<p class="mm-empty">${t('Manager.Empty')}</p>`}
+      ${any ? `<ul class="mm-list" data-drop="">${blocks}${root.map(m => this.#rowHtml(m, active, sets)).join('')}</ul>` : `<p class="mm-empty">${t('Manager.Empty')}</p>`}
       <div class="mm-bar">
         <button type="button" data-action="newMood" data-tooltip="${esc(t('Tab.NewFromPlaying'))}"><i class="fa-solid fa-plus"></i> ${t('Tab.New')}</button>
+        <button type="button" class="mm-icon" data-action="newFolder" data-tooltip="${esc(t('Folder.New'))}" aria-label="${esc(t('Folder.New'))}"><i class="fa-solid fa-folder-plus"></i></button>
         <button type="button" class="mm-icon" data-action="importMoods" data-tooltip="${esc(t('Manager.Import'))}" aria-label="${esc(t('Manager.Import'))}"><i class="fa-solid fa-file-import"></i></button>
         <button type="button" class="mm-icon" data-action="exportMoods" data-tooltip="${esc(t('Manager.Export'))}" aria-label="${esc(t('Manager.Export'))}"><i class="fa-solid fa-file-export"></i></button>
         <button type="button" class="mm-icon" data-action="macros" data-tooltip="${esc(t('Tab.CreateMacros'))}" aria-label="${esc(t('Tab.CreateMacros'))}"><i class="fa-solid fa-code"></i></button>
@@ -122,7 +176,7 @@ export class MoodsTab extends AbstractSidebarTab {
           <button type="button" class="mm-img" data-action="pickImg" aria-label="${esc(t('Tab.Icon'))}">${d.img ? `<img src="${esc(d.img)}" alt="">` : '<i class="fa-solid fa-image"></i>'}</button>
           <div class="mm-col mm-grow">
             <label class="mm-line">${t('Tab.Name')}<input type="text" data-field="name" value="${esc(d.name)}"></label>
-            <label class="mm-line">${t('Tab.Tag')}<input type="text" data-field="tag" value="${esc(d.tag)}"></label>
+            <label class="mm-line" data-tooltip="${esc(t('Tab.CombatHint'))}">${t('Tab.Combat')}<select data-field="combat">${combatOptions(d.combat)}</select></label>
           </div>
         </div>
         ${this.#soundHtml(d)}
@@ -302,7 +356,7 @@ export class MoodsTab extends AbstractSidebarTab {
         return this.render();
       }
       case 'name': return this.#change(d => { d.name = v; }, false), this.#markDirty();
-      case 'tag': return this.#change(d => { d.tag = v; }, false), this.#markDirty();
+      case 'combat': return this.#change(d => { d.combat = v === DEFAULT_SET ? '' : v; }, false), this.#markDirty();
       case 'ambience': return this.#change(d => { d.ambience = v; });
       case 'music': return this.#change(d => { d.music = v; });
       case 'addSound': {
@@ -350,6 +404,65 @@ export class MoodsTab extends AbstractSidebarTab {
     return foundry.applications.api.DialogV2.confirm({
       window: { title: t('Tab.Unsaved') }, content: `<p>${t('Tab.DiscardChanges', { name: esc(this.draft?.name ?? '') })}</p>`, rejectClose: false
     });
+  }
+
+  /* ---------- folders ---------- */
+
+  async #moveMood(id, folder) {
+    const list = getMoods();
+    const m = list.find(x => x.id === id);
+    if (!m || m.folder === folder) return;
+    m.folder = folder;
+    if (this.draft?.id === id) this.draft.folder = folder;
+    await saveMoods(list);
+  }
+
+  /** Right-click on a folder: rename it, or delete it (its moods move out, nothing else is deleted). */
+  async #editFolder(id) {
+    const f = getFolders().find(x => x.id === id);
+    if (!f) return;
+    const result = await foundry.applications.api.DialogV2.wait({
+      window: { title: t('Folder.Edit'), icon: 'fa-solid fa-folder' },
+      content: `<label class="mm-dlgline">${t('Tab.Name')} <input type="text" name="name" value="${esc(f.name)}" autofocus></label>`,
+      buttons: [
+        { action: 'save', label: t('Tab.Save'), icon: 'fa-solid fa-check', default: true, callback: (_e, b) => ({ name: b.form.elements.name.value.trim() }) },
+        { action: 'delete', label: t('Folder.Delete'), icon: 'fa-solid fa-trash', callback: () => ({ delete: true }) }
+      ],
+      rejectClose: false
+    });
+    if (!result) return;
+    if (result.delete) {
+      const ok = await foundry.applications.api.DialogV2.confirm({
+        window: { title: t('Folder.Delete') }, content: `<p>${t('Folder.DeleteConfirm', { name: esc(f.name) })}</p>`, rejectClose: false
+      });
+      if (!ok) return;
+      const moods = getMoods();
+      if (moods.some(m => m.folder === id)) await saveMoods(moods.map(m => (m.folder === id ? { ...m, folder: '' } : m)));
+      if (this.draft?.folder === id) this.draft.folder = '';
+      await saveFolders(getFolders().filter(x => x.id !== id));
+      return;
+    }
+    if (result.name && result.name !== f.name) await saveFolders(getFolders().map(x => (x.id === id ? { ...x, name: result.name } : x)));
+  }
+
+  static async #onNewFolder() {
+    const name = await foundry.applications.api.DialogV2.prompt({
+      window: { title: t('Folder.New'), icon: 'fa-solid fa-folder-plus' },
+      content: `<label class="mm-dlgline">${t('Tab.Name')} <input type="text" name="name" value="${esc(t('Folder.NewName'))}" autofocus></label>`,
+      ok: { label: t('Folder.Create'), callback: (_e, b) => b.form.elements.name.value.trim() },
+      rejectClose: false
+    });
+    if (!name) return;
+    const folders = getFolders();
+    await saveFolders([...folders, { id: uniqueKey(slugify(name), folders.map(f => f.id)), name }]);
+  }
+
+  static async #onToggleFolder(_ev, el) {
+    const closed = getCollapsed();
+    const id = el.dataset.folder;
+    if (closed.has(id)) closed.delete(id); else closed.add(id);
+    await setCollapsed(closed);
+    this.render();
   }
 
   /* ---------- actions ---------- */
@@ -505,8 +618,16 @@ export function playingNow() {
   return { ambience: whole?.name ?? '', music: music?.name ?? '', layers };
 }
 
-function summary(m) {
-  const bits = [m.tag || '—'];
+function combatOptions(value) {
+  const sets = getCombatSets();
+  const cur = value || DEFAULT_SET;
+  const opts = sets.map(s => `<option value="${esc(s.id)}"${s.id === cur ? ' selected' : ''}>${esc(s.name)}</option>`);
+  if (!sets.some(s => s.id === cur)) opts.push(`<option value="${esc(cur)}" selected>${esc(cur)} (?)</option>`);
+  return opts.join('');
+}
+
+function summary(m, sets = getCombatSets()) {
+  const bits = [sets.find(s => s.id === (m.combat || DEFAULT_SET))?.name ?? `${m.combat} (?)`];
   if (m.music) bits.push(t('Tab.Sum.music'));
   if (m.layers.length) bits.push(t(m.layers.length === 1 ? 'Tab.Sum.sound' : 'Tab.Sum.sounds', { n: m.layers.length }));
   if (m.weather.length && hasWeather()) bits.push(t(m.weather.length === 1 ? 'Tab.Sum.effect' : 'Tab.Sum.effects', { n: m.weather.length }));

@@ -1,5 +1,5 @@
 import { MODULE_ID, SETTING } from './constants.js';
-import { getMoods, getMood, getActiveId } from './store.js';
+import { getMoods, getMood, getActiveId, initCombatSets, getCombatSets } from './store.js';
 import { mood } from './engine.js';
 import { MoodsTab, registerTab } from './tab.js';
 import { registerSceneHooks, sceneMoodId } from './scene.js';
@@ -22,8 +22,9 @@ import { combat } from './combat.js';
  *   .light(data)    send room-light fields to the webhook, e.g.
  *                   { effect: "fire", color: "#ff1900", brightness: 70, snapshot: "combat" }
  *                   or { restore: "combat" }   (for combat macros)
- *   .combat(state)  combat music by area: "tension" | "combat" | "boss" | "end"
- *                   (playlists "<tag> - Combat" …, room light follows)
+ *   .combat(state)  combat music: "tension" | "combat" | "boss" | "end" — the playlist the
+ *                   active mood's combat set names (room light follows)
+ *   .combatSets()   all combat sets
  *   .flash(thunder) one lightning flash in the room; with { playlist, sound } a variant of
  *                   that sound follows 1–3 s later, e.g. { playlist: "SFX - World", sound: "Thunder 1" }
  * Hook: "mellow-moods.applied" (next, prev) after every switch.
@@ -34,6 +35,9 @@ Hooks.once('init', () => {
   game.settings.register(MODULE_ID, SETTING.MOODS, { scope: 'world', config: false, type: Object, default: { list: [] }, onChange: refresh });
   game.settings.register(MODULE_ID, SETTING.ACTIVE, { scope: 'world', config: false, type: String, default: '', onChange: refresh });
   game.settings.register(MODULE_ID, SETTING.LIBRARY, { scope: 'world', config: false, type: Object, default: { list: [] }, onChange: refresh });
+  game.settings.register(MODULE_ID, SETTING.FOLDERS, { scope: 'world', config: false, type: Object, default: { list: [] }, onChange: refresh });
+  game.settings.register(MODULE_ID, SETTING.COMBAT_SETS, { scope: 'world', config: false, type: Object, default: { list: [] }, onChange: refresh });
+  game.settings.register(MODULE_ID, SETTING.COLLAPSED, { scope: 'client', config: false, type: Array, default: [] });
   game.settings.register(MODULE_ID, SETTING.WEBHOOK, {
     name: 'MOODS.Settings.Webhook.Name', hint: 'MOODS.Settings.Webhook.Hint',
     scope: 'world', config: true, restricted: true, type: String, default: '', onChange: refresh
@@ -51,6 +55,7 @@ Hooks.once('init', () => {
       open: () => { ui.sidebar?.expand?.(); ui.sidebar?.changeTab?.(MODULE_ID, 'primary'); },
       sceneMood: (scene) => sceneMoodId(scene ?? game.scenes?.active),
       combat: (state, options) => combat(state, options),
+      combatSets: () => getCombatSets(),
       light: (data) => sendRoom({ transition: 3, ...data }),
       flash: (thunder = null) => {
         const sent = flashRoom();
@@ -75,6 +80,8 @@ Hooks.once('ready', () => {
   // Random sounds run on a timer in the GM's browser: start them again after a reload.
   const gm = game.users?.activeGM;
   if (gm && !gm.isSelf) return;
+  // First run of 0.6: combat sets from playlists named "<area> - Combat" …
+  initCombatSets().catch(e => console.warn(`[${MODULE_ID}] combat sets`, e));
   const active = getMood(getActiveId());
   if (active?.layers.some(l => l.mode === 'random')) startRandom(active.layers);
 });

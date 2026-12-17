@@ -43,22 +43,27 @@ The new mood's sound starts before the old one stops. Give your ambience and mus
 ## The Moods tab
 
 - **This scene:** the mood that starts when the active scene is activated.
-- **Combat music:** Tension, Fight, Boss and End (see below).
+- **Combat music:** Tension, Fight, Boss and End (see below). The gear sets up the combat sets.
 - **The list:** ▶ plays a mood, ■ stops the one that plays. Click a mood to edit it underneath. Changes stay unsaved until **Save**; ▶ next to Save tries them first.
 - **New** makes a mood from what plays now; **Copy what's playing** does the same inside the mood you edit.
 - **Copy from scene** (Effects): set up effects in FXMaster with every option it has (color, speed …), then copy them into the mood under a name. Named effects appear under **Saved** in **+ Effect** for other moods. Copying again with the same name replaces it.
-- Under the list: Import, Export and Macros.
+- **Folders:** the folder button makes one. Drag moods into a folder; click a folder to open or close it, right-click to rename or delete it (its moods are kept). Folders only organise the list.
+- Under the list: New, New folder, Import, Export and Macros.
 
 ## Combat music
 
-Combat music is chosen by **area**: the active mood's **Tag** (e.g. a cave mood tagged `Underground`). Playlists are found by name:
+A **combat set** names the music for each state. Set them up once with the gear next to the combat buttons (**Combat music**): one row per set, one playlist per state. Any music playlist works, whatever its name. Each mood picks its set in the editor (**Combat**).
 
 | Button | Plays | Room light |
 |---|---|---|
-| **Tension** | `<area> - Tension`, else `Default - Tension` | dim candle |
-| **Fight** | `<area> - Combat`, else `Default - Combat` | red fire |
-| **Boss** | `<area> - Boss`, else `Default - Boss` | bright red fire |
-| **End** | `<area> - Explore`, else the mood's own music | back to how it was before the fight |
+| **Tension** | the set's Tension playlist | dim candle |
+| **Fight** | the set's Fight playlist | red fire |
+| **Boss** | the set's Boss playlist | bright red fire |
+| **End** | the set's After playlist, else the mood's own music | back to how it was before the fight |
+
+An empty slot uses the **Default** set's playlist, and a mood without a set uses Default. With no mood playing, the set named like the ambience that plays is used (`Underground - Cave` → set *Underground*), else Default.
+
+**Shortcut:** name your playlists `<area> - Tension`, `- Combat`, `- Boss`, `- Explore` and the sets fill themselves: the first time, one set per area is made from them, and a new set named like an area fills its empty slots.
 
 Only music changes; ambience and sounds play on. **Macros** also makes "Combat: Tension" … "Combat: End".
 
@@ -77,7 +82,7 @@ Every mood sends its room light to **one** webhook: *Configure Settings → Mell
 2. Make an automation from it and pick your lights (ceiling, a strip behind the TV …). WLED lights get real Candle and Fire effects; other lights get the color and brightness.
 3. Put `http://<your home assistant>:8123/api/webhook/mellow_moods` in the module setting and press **Test**: the lights pulse orange, then go back.
 
-**Stop** sets a normal light (2700 K by default; *After Stop* in the automation). The webhook gets a form post (`mood, name, tag, effect, color, brightness, lightning, transition`, and `flash`, `snapshot`, `restore`), so Node-RED, Homey or anything else that takes a webhook can use it too.
+**Stop** sets a normal light (2700 K by default; *After Stop* in the automation). The webhook gets a form post (`mood, name, tag, effect, color, brightness, lightning, transition`, and `flash`, `snapshot`, `restore`; `tag` is the combat set's name), so Node-RED, Homey or anything else that takes a webhook can use it too.
 
 ## Macros and API
 
@@ -92,20 +97,21 @@ moods.flash({ playlist: "SFX - World", sound: "Thunder 1" });   // lightning, th
 | | |
 |---|---|
 | `mood(id, { scene, quiet })` | Switch mood; `null` = Stop. Effects and darkness go to the active scene unless `scene` is given |
-| `combat(state, { light, quiet })` | Combat music by area; `light: null` leaves the room light, or pass your own `{ effect, color, brightness }` |
+| `combat(state, { light, quiet })` | Combat music from the active mood's combat set; `light: null` leaves the room light, or pass your own `{ effect, color, brightness }` |
 | `current()` / `list()` / `get(id)` | The active mood / all moods / one mood |
+| `combatSets()` | All combat sets |
 | `sceneMood(scene)` | Id of the mood set on a scene (default: the active scene) |
 | `flash(thunder)` | One lightning flash in the room; with `{ playlist, sound }` a variant of that sound follows 1–3 s later |
 | `light(data)` | Send room-light fields to the webhook yourself |
 | `open()` | Show the Moods tab |
 
-Hooks: `mellow-moods.applied` `(next, prev)` after every switch; `mellow-moods.combat` `(state, area, playlist)`.
+Hooks: `mellow-moods.applied` `(next, prev)` after every switch; `mellow-moods.combat` `(state, set name, playlist)`.
 
 Only a GM can change the mood.
 
 ## A moods file
 
-**Export** writes all moods and saved effects to `moods.json`; **Import** reads one back. A mood or saved effect with the same `id`/`key` replaces the old one. Playlists and sounds are referenced by **name**, so a moods file works in another world with the same names.
+**Export** writes all moods, folders, combat sets and saved effects to `moods.json`; **Import** reads one back. A mood or saved effect with the same `id`/`key` replaces the old one. Playlists and sounds are referenced by **name**, so a moods file works in another world with the same names.
 
 ```json
 {
@@ -114,7 +120,8 @@ Only a GM can change the mood.
       "id": "cave",
       "name": "Cave",
       "img": "icons/environment/wilderness/cave-entrance.webp",
-      "tag": "Underground",
+      "folder": "",
+      "combat": "underground",
       "ambience": "Underground - Cave",
       "music": "",
       "layers": [
@@ -125,6 +132,10 @@ Only a GM can change the mood.
       "darkness": 0.3
     }
   ],
+  "folders": [{ "id": "dungeons", "name": "Dungeons" }],
+  "combatSets": [
+    { "id": "underground", "name": "Underground", "tension": "Underground - Tension", "combat": "Underground - Combat", "boss": "", "after": "Underground - Explore" }
+  ],
   "library": []
 }
 ```
@@ -133,7 +144,8 @@ Only a GM can change the mood.
 |---|---|
 | `id` | Stable key, used by macros. Made from the name if left out |
 | `name`, `img` | Shown in the list and notifications |
-| `tag` | The area for combat music, and free for your own macros (`api.current().tag`) |
+| `folder` | Id of its folder, `""` = none |
+| `combat` | Id of its combat set, `""` = Default. Files from before 0.6 have `tag` instead; it is read as the set of that name |
 | `ambience`, `music` | Playlist names |
 | `layers` | The Sounds: playlist + sound name, `volume` 0–1 (`null` = the sound's own), `mode` `loop` or `random`, `every` = shortest and longest gap in seconds, `flash` = lightning first |
 | `room` | `effect` (`off`, `steady`, `candle`, `fire`, `pulse`), `color`, `brightness` 1–100; `null` = leave the lights |

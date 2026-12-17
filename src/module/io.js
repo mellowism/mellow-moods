@@ -1,9 +1,10 @@
 import { MODULE_ID, t } from './constants.js';
-import { getMoods, mergeMoods, getLibrary, mergeLibrary } from './store.js';
+import { getMoods, mergeMoods, getLibrary, mergeLibrary, getFolders, mergeFolders, getCombatSets, mergeCombatSets } from './store.js';
 
-/** Download all moods (and the saved effects they can use) as moods.json — for backup or to share. */
+/** Download all moods (with their folders, combat sets and saved effects) as moods.json — for backup or to share. */
 export function exportMoods() {
-  const data = { module: MODULE_ID, version: game.modules.get(MODULE_ID)?.version ?? '', moods: getMoods(), library: getLibrary() };
+  const data = { module: MODULE_ID, version: game.modules.get(MODULE_ID)?.version ?? '', moods: getMoods(),
+    folders: getFolders(), combatSets: getCombatSets(), library: getLibrary() };
   foundry.utils.saveDataToFile(JSON.stringify(data, null, 2), 'application/json', 'moods.json');
 }
 
@@ -34,6 +35,8 @@ export async function importMoods() {
     return;
   }
   if (Array.isArray(parsed?.library)) await mergeLibrary(parsed.library);
+  if (Array.isArray(parsed?.folders)) await mergeFolders(parsed.folders);
+  if (Array.isArray(parsed?.combatSets)) await mergeCombatSets(parsed.combatSets);
   const { added, replaced } = await mergeMoods(list);
   ui.notifications.info(t('Import.Done', { added, replaced }));
 }

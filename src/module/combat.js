@@ -1,13 +1,13 @@
-import { MODULE_ID, t } from './constants.js';
-import { getMood, getActiveId } from './store.js';
+import { MODULE_ID, DEFAULT_SET, t } from './constants.js';
+import { getMood, getActiveId, getCombatSets, getCombatSet, slugify } from './store.js';
 import { findPlaylist } from './sound.js';
 import { sendRoom, webhookUrl } from './light.js';
 
 /**
- * Combat music by area. Playlists are found by name: "<area> - Tension",
- * "<area> - Combat", "<area> - Boss" and, after the fight, "<area> - Explore",
- * with "Default - …" as the fallback. The area is the active mood's tag; with no
- * mood, the first part of the ambience that plays ("Underground - Cave" → "Underground").
+ * Combat music. Each mood picks a combat set (Moods tab → Combat music…), and the set
+ * names a playlist for each state: Tension, Combat, Boss and After. An empty slot uses
+ * the Default set's. With no mood active, the set named like the playing ambience's
+ * first part ("Underground - Cave" → "Underground") is used, else Default.
  * Ambience and sounds play on; only music changes.
  *
  * With a room-light webhook set, the room light follows: candle for tension, fire for
@@ -15,7 +15,7 @@ import { sendRoom, webhookUrl } from './light.js';
  */
 
 export const COMBAT_STATES = ['tension', 'combat', 'boss', 'end'];
-const LIST = { tension: 'Tension', combat: 'Combat', boss: 'Boss', end: 'Explore' };
+const SLOT = { tension: 'tension', combat: 'combat', boss: 'boss', end: 'after' };
 const LIGHT = {
   tension: { effect: 'candle', color: '#ff6e14', brightness: 30, transition: 3 },
   combat: { effect: 'fire', color: '#ff1900', brightness: 70, transition: 1 },
@@ -24,12 +24,14 @@ const LIGHT = {
 
 const isPlaying = (p) => p.playing || p.sounds.some(s => s.playing);
 
-export function combatArea() {
-  const tag = getMood(getActiveId())?.tag;
-  if (tag) return tag;
+/** The combat set in use now: the active mood's, or (no mood) the one named like the ambience. */
+export function combatSet() {
+  const mood = getMood(getActiveId());
+  if (mood) return getCombatSet(mood.combat) ?? getCombatSet(DEFAULT_SET);
   const amb = game.playlists.find(p => p.channel === 'environment' && isPlaying(p) && p.name.includes(' - '))
     ?? (canvas?.scene?.playlist?.name?.includes(' - ') ? canvas.scene.playlist : null);
-  return amb ? amb.name.split(' - ')[0].trim() : 'Default';
+  const area = amb ? slugify(amb.name.split(' - ')[0]) : '';
+  return getCombatSets().find(s => s.id === area) ?? getCombatSet(DEFAULT_SET);
 }
 
 /**
@@ -40,10 +42,11 @@ export function combatArea() {
 export async function combat(state, { light, quiet = false } = {}) {
   if (!game.user?.isGM) return ui.notifications.warn(t('Notify.GmOnly'));
   if (!COMBAT_STATES.includes(state)) return;
-  const area = combatArea();
+  const set = combatSet();
+  const fallback = getCombatSet(DEFAULT_SET);
   const mood = getMood(getActiveId());
-  let pick = findPlaylist(`${area} - ${LIST[state]}`);
-  if (!pick && state !== 'end') pick = findPlaylist(`Default - ${LIST[state]}`);
+  const slot = SLOT[state];
+  let pick = findPlaylist(set?.[slot]) ?? findPlaylist(fallback?.[slot]);
   if (!pick && state === 'end') pick = findPlaylist(mood?.music);   // back to the mood's own music, if it has one
 
   for (const p of game.playlists) {
@@ -51,6 +54,7 @@ export async function combat(state, { light, quiet = false } = {}) {
   }
   if (pick && !isPlaying(pick)) await pick.playAll();
 
+  const area = set?.name ?? 'Default';
   if (light !== null && webhookUrl()) {
     if (state === 'end') sendRoom({ restore: 'combat' });
     else sendRoom({ ...(light ?? LIGHT[state]), mood: mood?.id ?? '', tag: area, snapshot: 'combat' });
@@ -59,6 +63,6 @@ export async function combat(state, { light, quiet = false } = {}) {
   Hooks.callAll(`${MODULE_ID}.combat`, state, area, pick?.name ?? null);
   if (quiet) return pick;
   if (pick) ui.notifications.info(t(`Combat.Done.${state}`, { area, list: pick.name }));
-  else if (state !== 'end') ui.notifications.warn(t('Combat.Missing', { area, state: LIST[state] }));
+  else if (state !== 'end') ui.notifications.warn(t('Combat.Missing', { area, state: t(`Combat.State.${state}`) }));
   return pick;
 }
