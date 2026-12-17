@@ -107,11 +107,14 @@ export class MoodsTab extends AbstractSidebarTab {
     // Right-click a folder: Foundry's own context menu.
     const CM = foundry.applications.ux?.ContextMenu?.implementation ?? foundry.applications.ux?.ContextMenu;
     if (CM) {
+      // v14 wants label/onClick; v13 only knows name/callback. Pass one set, so v14 logs no deprecation warnings.
+      const v14 = (game.release?.generation ?? 14) >= 14;
+      const entry = (key, cls, fn) => (v14
+        ? { label: key, icon: icon(cls), onClick: (_e, h) => fn(h.dataset.folder) }
+        : { name: key, icon: icon(cls), callback: (h) => fn((h?.[0] ?? h).dataset.folder) });
       new CM(el, '.folder-header', [
-        { label: 'MOODS.Folder.Edit', icon: icon('fa-solid fa-edit'), onClick: (_e, h) => this.#editFolder(h.dataset.folder),
-          callback: (h) => this.#editFolder((h?.[0] ?? h).dataset.folder), name: 'MOODS.Folder.Edit' },
-        { label: 'MOODS.Folder.Delete', icon: icon('fa-solid fa-trash'), onClick: (_e, h) => this.#deleteFolder(h.dataset.folder),
-          callback: (h) => this.#deleteFolder((h?.[0] ?? h).dataset.folder), name: 'MOODS.Folder.Delete' }
+        entry('MOODS.Folder.Edit', 'fa-solid fa-edit', (id) => this.#editFolder(id)),
+        entry('MOODS.Folder.Delete', 'fa-solid fa-trash', (id) => this.#deleteFolder(id))
       ], { jQuery: false, fixed: true });
     }
   }

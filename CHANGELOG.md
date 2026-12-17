@@ -2,6 +2,11 @@
 
 All notable changes to Mellow Moods are documented here.
 
+## [0.6.5] — 2026-12-17
+
+### Fixed
+- Right-clicking a folder no longer logs Foundry v14 deprecation warnings (`ContextMenuEntry#name`). The menu passes only the keys the running Foundry version expects.
+
 ## [0.6.4] — 2026-12-17
 
 ### Changed
