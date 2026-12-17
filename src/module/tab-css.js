@@ -5,9 +5,6 @@ export const CSS = `
 .mm-tab { overflow-y: auto; }
 .mm-tab button { white-space: nowrap; }
 .mm-tab .mm-empty { opacity: 0.8; margin: 4px 0; }
-.mm-tab .mm-top { display: flex; align-items: flex-end; gap: 6px; }
-.mm-tab .mm-scene { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; font-size: var(--font-size-12, 12px); }
-.mm-tab .mm-top > button { flex: 0 0 auto; }
 .mm-tab .mm-combat { display: flex; align-items: center; gap: 4px; font-size: var(--font-size-12, 12px); }
 .mm-tab .mm-combat > span { flex: 1; }
 .mm-tab .mm-combat .mm-small { padding: 0 7px; }
@@ -25,8 +22,6 @@ export const CSS = `
 .mm-tab .mm-small { flex: 0 0 auto; width: auto; height: 26px; line-height: 24px; padding: 0 8px; font-size: var(--font-size-12, 12px); }
 .mm-tab .mm-add { align-self: flex-start; }
 .mm-tab .mm-line { display: grid; grid-template-columns: 70px minmax(0, 1fr); align-items: center; gap: 6px; font-size: var(--font-size-13, 13px); }
-.mm-tab .mm-top-align { align-items: start; }
-.mm-tab .mm-top-align > span { padding-top: 6px; }
 .mm-tab .mm-col { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .mm-tab .mm-sounds, .mm-tab .mm-fxlist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; }
 .mm-tab .mm-fx { display: flex; align-items: center; gap: 5px; min-height: 30px; padding: 0 2px 0 6px; border-radius: 4px; background: rgba(255, 255, 255, 0.04); }
@@ -97,4 +92,16 @@ export const CSS = `
 .mm-sets .mm-note { opacity: 0.75; font-size: var(--font-size-12, 12px); margin: 0; }
 .mm-sets .mm-sets-foot { display: flex; gap: 6px; justify-content: space-between; }
 .mm-sets .mm-sets-foot button { flex: 0 0 auto; width: auto; }
+.mm-tab .mm-now { display: flex; align-items: center; gap: 6px; padding: 4px 4px 4px 8px; border: 1px solid var(--color-border, #444); border-radius: 4px; min-width: 0; }
+.mm-tab .mm-now.on { border-color: var(--color-border-highlight, #ff6400); }
+.mm-tab .mm-now > i { flex: 0 0 auto; opacity: 0.8; }
+.mm-tab .mm-nowname { flex: 0 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+.mm-tab a.mm-nowname { cursor: pointer; }
+.mm-tab .mm-dim { opacity: 0.6; font-weight: normal; }
+.mm-tab .mm-nowstate { flex: 1 0 auto; color: var(--color-warm-2, #ff9a3c); white-space: nowrap; }
+.mm-tab .mm-now:not(:has(.mm-nowstate)) .mm-nowname { flex: 1 1 auto; }
+.mm-tab .mm-now > button { flex: 0 0 auto; margin-left: auto; }
+.mm-tab .mm-combat .mm-on { border-color: var(--color-border-highlight, #ff6400); background: rgba(255, 100, 0, 0.14); }
+.mm-tab .mm-scene { grid-template-columns: 80px minmax(0, 1fr); font-size: var(--font-size-12, 12px); }
+.mm-tab .mm-body > .mm-now, .mm-tab .mm-body > .mm-scene { margin-inline: 8px; }
 `;

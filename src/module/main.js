@@ -6,7 +6,7 @@ import { registerSceneHooks, sceneMoodId } from './scene.js';
 import { sendRoom, testWebhook, flashRoom } from './light.js';
 import { t } from './constants.js';
 import { startRandom, playOnce } from './random.js';
-import { combat } from './combat.js';
+import { combat, combatState, stopAll } from './combat.js';
 
 /**
  * Mellow Moods — one click sets the mood: ambience, music, sounds, room light
@@ -25,6 +25,8 @@ import { combat } from './combat.js';
  *   .combat(state)  combat music: "tension" | "combat" | "boss" | "end" — the playlist the
  *                   active mood's combat set names (room light follows)
  *   .combatSets()   all combat sets
+ *   .combatState()  'tension' | 'combat' | 'boss' while combat music plays, else ''
+ *   .stop()         stop everything: the mood and the combat music (the tab's Stop)
  *   .flash(thunder) one lightning flash in the room; with { playlist, sound } a variant of
  *                   that sound follows 1–3 s later, e.g. { playlist: "SFX - World", sound: "Thunder 1" }
  * Hook: "mellow-moods.applied" (next, prev) after every switch.
@@ -37,6 +39,7 @@ Hooks.once('init', () => {
   game.settings.register(MODULE_ID, SETTING.LIBRARY, { scope: 'world', config: false, type: Object, default: { list: [] }, onChange: refresh });
   game.settings.register(MODULE_ID, SETTING.FOLDERS, { scope: 'world', config: false, type: Object, default: { list: [] }, onChange: refresh });
   game.settings.register(MODULE_ID, SETTING.COMBAT_SETS, { scope: 'world', config: false, type: Object, default: { list: [] }, onChange: refresh });
+  game.settings.register(MODULE_ID, SETTING.COMBAT_STATE, { scope: 'world', config: false, type: String, default: '', onChange: refresh });
   game.settings.register(MODULE_ID, SETTING.COLLAPSED, { scope: 'client', config: false, type: Array, default: [] });
   game.settings.register(MODULE_ID, SETTING.WEBHOOK, {
     name: 'MOODS.Settings.Webhook.Name', hint: 'MOODS.Settings.Webhook.Hint',
@@ -56,6 +59,8 @@ Hooks.once('init', () => {
       sceneMood: (scene) => sceneMoodId(scene ?? game.scenes?.active),
       combat: (state, options) => combat(state, options),
       combatSets: () => getCombatSets(),
+      combatState: () => combatState(),
+      stop: () => stopAll(),
       light: (data) => sendRoom({ transition: 3, ...data }),
       flash: (thunder = null) => {
         const sent = flashRoom();

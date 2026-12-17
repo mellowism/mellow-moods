@@ -139,5 +139,10 @@
   "MOODS.Sets.Saved": "Combat music saved.",
   "MOODS.Tab.CreateMood": "Create Mood",
   "MOODS.Tab.Search": "Search Moods",
-  "MOODS.Folder.CollapseAll": "Collapse all folders"
+  "MOODS.Folder.CollapseAll": "Collapse all folders",
+  "MOODS.Tab.NoMood": "No mood",
+  "MOODS.Tab.EditThis": "Edit this mood",
+  "MOODS.Tab.StopAll": "Stop the mood and the combat music. The room light goes back to normal.",
+  "MOODS.Tab.SceneMood": "Scene mood",
+  "MOODS.Tab.SceneMoodHint": "Starts by itself when «{scene}» is activated."
 }

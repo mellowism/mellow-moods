@@ -42,7 +42,8 @@ The new mood's sound starts before the old one stops. Give your ambience and mus
 
 ## The Moods tab
 
-- **This scene:** the mood that starts when the active scene is activated.
+- **Now playing** (top): the mood that plays and the combat state (Tension, Fight, Boss). Click the name to edit it. **Stop** ends both, and the room light goes back to normal.
+- **Scene mood:** the mood that starts by itself when the active scene is activated.
 - **Combat music:** Tension, Fight, Boss and End (see below). The gear sets up the combat sets.
 - **The list:** ▶ plays a mood, ■ stops the one that plays. Click a mood to edit it underneath. Changes stay unsaved until **Save**; ▶ next to Save tries them first.
 - **Create Mood** makes a mood from what plays now (the + on a folder makes it inside that folder); **Copy what's playing** does the same inside the mood you edit.
@@ -69,7 +70,7 @@ Only music changes; ambience and sounds play on. **Macros** also makes "Combat: 
 
 ## A mood per scene
 
-Set it in **This scene**, or Scene Config → Ambience → **Mood**. When the scene is activated, its mood starts. A scene without a mood ends the active one. The scene's own playlist keeps playing.
+Set it in **Scene mood**, or Scene Config → Ambience → **Mood**. When the scene is activated, its mood starts. A scene without a mood ends the active one. The scene's own playlist keeps playing.
 
 With Foundry Table Mode (0.27.4+), the mood starts after Table Mode has stopped the old scene's audio.
 
@@ -100,6 +101,8 @@ moods.flash({ playlist: "SFX - World", sound: "Thunder 1" });   // lightning, th
 | `combat(state, { light, quiet })` | Combat music from the active mood's combat set; `light: null` leaves the room light, or pass your own `{ effect, color, brightness }` |
 | `current()` / `list()` / `get(id)` | The active mood / all moods / one mood |
 | `combatSets()` | All combat sets |
+| `combatState()` | `tension`, `combat` or `boss` while combat music plays, else `""` |
+| `stop()` | Stop everything: the mood and the combat music (the tab's Stop) |
 | `sceneMood(scene)` | Id of the mood set on a scene (default: the active scene) |
 | `flash(thunder)` | One lightning flash in the room; with `{ playlist, sound }` a variant of that sound follows 1–3 s later |
 | `light(data)` | Send room-light fields to the webhook yourself |

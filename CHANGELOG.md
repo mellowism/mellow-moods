@@ -2,6 +2,18 @@
 
 All notable changes to Mellow Moods are documented here.
 
+## [0.6.3] — 2026-12-17
+
+### Added
+- **Now playing** line at the top of the Moods tab: the mood that plays and the combat state, with one **Stop** that ends both (combat music too) and puts the room light back. Click the name to edit that mood. `api.stop()`, `api.combatState()`.
+- The combat button for the current state is highlighted.
+
+### Changed
+- "This scene" is now **Scene mood**, under the combat buttons, with a hint: it is the mood that starts when the scene is activated, not what plays now.
+
+### Fixed
+- After Tension, Fight or Boss without a mood, Stop was greyed out and there was no way to stop the combat music from the tab.
+
 ## [0.6.2] — 2026-12-17
 
 ### Fixed

@@ -9,7 +9,7 @@ import { importMoods, exportMoods } from './io.js';
 import { createMacros } from './macros.js';
 import { sceneMoodId } from './scene.js';
 import { CSS } from './tab-css.js';
-import { combat, COMBAT_STATES } from './combat.js';
+import { combat, COMBAT_STATES, combatState, stopAll } from './combat.js';
 
 const { AbstractSidebarTab } = foundry.applications.sidebar;
 
@@ -37,7 +37,7 @@ export class MoodsTab extends AbstractSidebarTab {
       strength: MoodsTab.#onStrength, copyScene: MoodsTab.#onCopyScene, confirmCopy: MoodsTab.#onConfirmCopy, cancelCopy: MoodsTab.#onCancelCopy,
       roomEffect: MoodsTab.#onRoomEffect, dropLegacy: MoodsTab.#onDropLegacy, testLight: MoodsTab.#onTestLight, pickImg: MoodsTab.#onPickImg,
       save: MoodsTab.#onSave, tryDraft: MoodsTab.#onTry, copyMood: MoodsTab.#onCopyMood, deleteMood: MoodsTab.#onDelete,
-      newFolder: MoodsTab.#onNewFolder, toggleFolder: MoodsTab.#onToggleFolder, collapseFolders: MoodsTab.#onCollapseAll,
+      newFolder: MoodsTab.#onNewFolder, toggleFolder: MoodsTab.#onToggleFolder, collapseFolders: MoodsTab.#onCollapseAll, stopAll: () => stopAll(),
       combatSets: () => openCombatSets()
     }
   };
@@ -137,16 +137,24 @@ export class MoodsTab extends AbstractSidebarTab {
     const scene = game.scenes?.active ?? canvas?.scene;
     const cur = sceneMoodId(scene) ?? '';
     const opts = [`<option value="">${t('Tab.None')}</option>`, ...moods.map(m => `<option value="${esc(m.id)}"${m.id === cur ? ' selected' : ''}>${esc(m.name)}</option>`)].join('');
+    const active = getMood(getActiveId());
+    const state = combatState();
+    const on = !!(active || state);
+    const what = active
+      ? `<a class="mm-nowname" data-action="select" data-id="${esc(active.id)}" data-tooltip="${esc(t('Tab.EditThis'))}">${esc(active.name)}</a>`
+      : `<span class="mm-nowname mm-dim">${t('Tab.NoMood')}</span>`;
     return `
-      <div class="mm-top">
-        <label class="mm-scene" data-tooltip="${esc(scene?.name ?? '')}">${t('Tab.ThisScene')}
-          <select data-field="sceneMood" ${scene ? '' : 'disabled'}>${opts}</select></label>
-        <button type="button" data-action="stop" ${getActiveId() ? '' : 'disabled'}><i class="fa-solid fa-stop"></i> ${t('Manager.Stop')}</button>
+      <div class="mm-now${on ? ' on' : ''}" role="status">
+        <i class="fa-solid ${on ? 'fa-volume-high' : 'fa-volume-xmark'}"></i>
+        ${what}${state ? `<span class="mm-nowstate">· ${t(`Combat.State.${state}`)}</span>` : ''}
+        <button type="button" class="mm-small${on ? ' mm-running' : ''}" data-action="stopAll" data-tooltip="${esc(t('Tab.StopAll'))}" ${on ? '' : 'disabled'}><i class="fa-solid fa-stop"></i> ${t('Manager.Stop')}</button>
       </div>
       <div class="mm-combat" role="group" aria-label="${esc(t('Combat.Label'))}"><span>${t('Combat.Label')}</span>
-        ${COMBAT_STATES.map(s => `<button type="button" class="mm-small" data-action="combat" data-v="${s}" data-tooltip="${esc(t(`Combat.Hint.${s}`))}">${t(`Combat.State.${s}`)}</button>`).join('')}
+        ${COMBAT_STATES.map(s => `<button type="button" class="mm-small${s === state ? ' mm-on' : ''}" data-action="combat" data-v="${s}" data-tooltip="${esc(t(`Combat.Hint.${s}`))}">${t(`Combat.State.${s}`)}</button>`).join('')}
         <button type="button" class="mm-small mm-gear" data-action="combatSets" data-tooltip="${esc(t('Sets.Title'))}" aria-label="${esc(t('Sets.Title'))}"><i class="fa-solid fa-gear"></i></button>
-      </div>`;
+      </div>
+      <label class="mm-line mm-scene" data-tooltip="${esc(t('Tab.SceneMoodHint', { scene: scene?.name ?? '—' }))}">${t('Tab.SceneMood')}
+        <select data-field="sceneMood" ${scene ? '' : 'disabled'}>${opts}</select></label>`;
   }
 
   #rowHtml(m, active, sets) {

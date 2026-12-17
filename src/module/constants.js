@@ -7,7 +7,8 @@ export const SETTING = {
   WEBHOOK: 'webhook',   // room-light webhook URL (one for all moods)
   FOLDERS: 'folders',   // { list: Folder[] } — folders in the Moods tab (organising only)
   COLLAPSED: 'collapsed', // client: ids of folders this user has closed
-  COMBAT_SETS: 'combatSets' // { list: CombatSet[], init: true } — combat music per area
+  COMBAT_SETS: 'combatSets', // { list: CombatSet[], init: true } — combat music per area
+  COMBAT_STATE: 'combatState' // 'tension' | 'combat' | 'boss' while combat music plays, else ''
 };
 
 /** Combat music slots of a combat set, in order. */

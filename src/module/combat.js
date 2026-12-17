@@ -1,4 +1,5 @@
-import { MODULE_ID, DEFAULT_SET, t } from './constants.js';
+import { MODULE_ID, SETTING, DEFAULT_SET, t } from './constants.js';
+import { mood as applyMoodSwitch } from './engine.js';
 import { getMood, getActiveId, getCombatSets, getCombatSet, slugify } from './store.js';
 import { findPlaylist } from './sound.js';
 import { sendRoom, webhookUrl } from './light.js';
@@ -60,9 +61,32 @@ export async function combat(state, { light, quiet = false } = {}) {
     else sendRoom({ ...(light ?? LIGHT[state]), mood: mood?.id ?? '', tag: area, snapshot: 'combat' });
   }
 
+  await setCombatState(state === 'end' ? '' : state);
   Hooks.callAll(`${MODULE_ID}.combat`, state, area, pick?.name ?? null);
   if (quiet) return pick;
   if (pick) ui.notifications.info(t(`Combat.Done.${state}`, { area, list: pick.name }));
   else if (state !== 'end') ui.notifications.warn(t('Combat.Missing', { area, state: t(`Combat.State.${state}`) }));
   return pick;
+}
+
+/** The combat state now: 'tension' | 'combat' | 'boss', or '' (none, or after End). */
+export function combatState() {
+  try { return game.settings.get(MODULE_ID, SETTING.COMBAT_STATE) || ''; } catch (_) { return ''; }
+}
+
+function setCombatState(v) {
+  return combatState() === v ? null : game.settings.set(MODULE_ID, SETTING.COMBAT_STATE, v);
+}
+
+/**
+ * Stop everything this module plays: combat music (if a combat state is on) and the mood.
+ * The room light goes back to normal.
+ */
+export async function stopAll() {
+  if (!game.user?.isGM) return ui.notifications.warn(t('Notify.GmOnly'));
+  if (combatState()) {
+    for (const p of game.playlists) if (p.channel === 'music' && isPlaying(p)) await p.stopAll();
+    await setCombatState('');
+  }
+  return applyMoodSwitch(null);
 }
