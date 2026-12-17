@@ -2,6 +2,11 @@
 
 All notable changes to Mellow Moods are documented here.
 
+## [0.6.2] — 2026-12-17
+
+### Fixed
+- Folder headers in the Moods tab had the wrong height, a centred name and the create button's "+" far from its icon: the tab now sets the same sidebar sizes as Foundry's own tabs.
+
 ## [0.6.1] — 2026-12-17
 
 ### Changed

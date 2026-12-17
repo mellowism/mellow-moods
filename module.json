@@ -2,7 +2,7 @@
   "id": "mellow-moods",
   "title": "Mellow Moods",
   "description": "One click sets the whole room: ambience, music, sound effects, FXMaster weather, scene darkness and your real room lights (Home Assistant). Built in a sidebar tab, with a mood per scene and combat music by area.",
-  "version": "0.6.1",
+  "version": "0.6.2",
   "compatibility": {
     "minimum": "13",
     "verified": "14"
@@ -19,7 +19,7 @@
   "readme": "https://github.com/mellowism/mellow-moods/blob/main/README.md",
   "license": "https://github.com/mellowism/mellow-moods/blob/main/LICENSE",
   "esmodules": [
-    "dist/moods-v0.6.1.js"
+    "dist/moods-v0.6.2.js"
   ],
   "languages": [
     {

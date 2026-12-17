@@ -78,7 +78,10 @@ export const CSS = `
 .mm-tab .mm-pick strong { font-weight: normal; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mm-tab .mm-pick em { font-style: normal; color: var(--color-warm-2, #ff9a3c); font-size: var(--font-size-12, 12px); }
 .mm-tab .mm-pick > span { opacity: 0.7; font-size: var(--font-size-12, 12px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.mm-tab .folder-header { cursor: pointer; }
+.mm-tab { --sidebar-item-height: 48px; --sidebar-header-height: 32px; --sidebar-folder-height: 24px; }
+.mm-tab .folder-header { cursor: pointer; text-align: left; }
+.mm-tab .folder-header .folder-name { text-align: left; }
+.mm-tab .folder-header .create-button { flex: 0 0 20px; width: 20px; min-height: 0; }
 .mm-tab .mm-bar { display: flex; gap: 4px; justify-content: flex-end; }
 .mm-sets .mm-sets-body { display: flex; flex-direction: column; gap: 10px; padding: 4px; }
 .mm-sets table { width: 100%; border-collapse: separate; border-spacing: 4px; table-layout: fixed; margin: 0; background: none; border: 0; }
