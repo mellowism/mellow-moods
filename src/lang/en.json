@@ -24,7 +24,6 @@
   "MOODS.Settings.Webhook.Name": "Room light webhook",
   "MOODS.Settings.Webhook.Hint": "One URL for all moods, e.g. a Home Assistant webhook made from the blueprint in this module's repository. Empty = no room light.",
   "MOODS.Tab.Title": "Moods",
-  "MOODS.Tab.ThisScene": "This scene",
   "MOODS.Tab.None": "None",
   "MOODS.Tab.Playing": "· playing",
   "MOODS.Tab.NewFromPlaying": "New from what's playing",
@@ -143,6 +142,5 @@
   "MOODS.Tab.NoMood": "No mood",
   "MOODS.Tab.EditThis": "Edit this mood",
   "MOODS.Tab.StopAll": "Stop the mood and the combat music. The room light goes back to normal.",
-  "MOODS.Tab.SceneMood": "Scene mood",
-  "MOODS.Tab.SceneMoodHint": "Starts by itself when «{scene}» is activated."
+  "MOODS.Scene.Hint": "Sound, room light, effects and darkness. Starts when this Scene is activated."
 }

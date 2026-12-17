@@ -7,7 +7,6 @@ import { hasWeather, fxCatalog, readSceneEffects } from './weather.js';
 import { webhookUrl, sendRoom, roomPayload } from './light.js';
 import { importMoods, exportMoods } from './io.js';
 import { createMacros } from './macros.js';
-import { sceneMoodId } from './scene.js';
 import { CSS } from './tab-css.js';
 import { combat, COMBAT_STATES, combatState, stopAll } from './combat.js';
 
@@ -134,9 +133,6 @@ export class MoodsTab extends AbstractSidebarTab {
   }
 
   #topHtml(moods) {
-    const scene = game.scenes?.active ?? canvas?.scene;
-    const cur = sceneMoodId(scene) ?? '';
-    const opts = [`<option value="">${t('Tab.None')}</option>`, ...moods.map(m => `<option value="${esc(m.id)}"${m.id === cur ? ' selected' : ''}>${esc(m.name)}</option>`)].join('');
     const active = getMood(getActiveId());
     const state = combatState();
     const on = !!(active || state);
@@ -152,9 +148,7 @@ export class MoodsTab extends AbstractSidebarTab {
       <div class="mm-combat" role="group" aria-label="${esc(t('Combat.Label'))}"><span>${t('Combat.Label')}</span>
         ${COMBAT_STATES.map(s => `<button type="button" class="mm-small${s === state ? ' mm-on' : ''}" data-action="combat" data-v="${s}" data-tooltip="${esc(t(`Combat.Hint.${s}`))}">${t(`Combat.State.${s}`)}</button>`).join('')}
         <button type="button" class="mm-small mm-gear" data-action="combatSets" data-tooltip="${esc(t('Sets.Title'))}" aria-label="${esc(t('Sets.Title'))}"><i class="fa-solid fa-gear"></i></button>
-      </div>
-      <label class="mm-line mm-scene" data-tooltip="${esc(t('Tab.SceneMoodHint', { scene: scene?.name ?? '—' }))}">${t('Tab.SceneMood')}
-        <select data-field="sceneMood" ${scene ? '' : 'disabled'}>${opts}</select></label>`;
+      </div>`;
   }
 
   #rowHtml(m, active, sets) {
@@ -394,11 +388,6 @@ export class MoodsTab extends AbstractSidebarTab {
       return;
     }
     switch (field) {
-      case 'sceneMood': {
-        const scene = game.scenes?.active ?? canvas?.scene;
-        if (scene) await (v ? scene.setFlag(MODULE_ID, 'mood', v) : scene.unsetFlag(MODULE_ID, 'mood'));
-        return this.render();
-      }
       case 'name': return this.#change(d => { d.name = v; }, false), this.#markDirty();
       case 'combat': return this.#change(d => { d.combat = v === DEFAULT_SET ? '' : v; }, false), this.#markDirty();
       case 'ambience': return this.#change(d => { d.ambience = v; });

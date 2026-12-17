@@ -102,6 +102,5 @@ export const CSS = `
 .mm-tab .mm-now:not(:has(.mm-nowstate)) .mm-nowname { flex: 1 1 auto; }
 .mm-tab .mm-now > button { flex: 0 0 auto; margin-left: auto; }
 .mm-tab .mm-combat .mm-on { border-color: var(--color-border-highlight, #ff6400); background: rgba(255, 100, 0, 0.14); }
-.mm-tab .mm-scene { grid-template-columns: 80px minmax(0, 1fr); font-size: var(--font-size-12, 12px); }
-.mm-tab .mm-body > .mm-now, .mm-tab .mm-body > .mm-scene { margin-inline: 8px; }
+.mm-tab .mm-body > .mm-now { margin-inline: 8px; }
 `;

@@ -2,6 +2,11 @@
 
 All notable changes to Mellow Moods are documented here.
 
+## [0.6.4] — 2026-12-17
+
+### Changed
+- **Scene mood** is set in one place only: Scene Config, now in its own **Mood** group under Audio with a hint (a mood is more than sound). The field is gone from the Moods tab.
+
 ## [0.6.3] — 2026-12-17
 
 ### Added

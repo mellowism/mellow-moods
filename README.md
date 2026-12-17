@@ -43,7 +43,6 @@ The new mood's sound starts before the old one stops. Give your ambience and mus
 ## The Moods tab
 
 - **Now playing** (top): the mood that plays and the combat state (Tension, Fight, Boss). Click the name to edit it. **Stop** ends both, and the room light goes back to normal.
-- **Scene mood:** the mood that starts by itself when the active scene is activated.
 - **Combat music:** Tension, Fight, Boss and End (see below). The gear sets up the combat sets.
 - **The list:** ▶ plays a mood, ■ stops the one that plays. Click a mood to edit it underneath. Changes stay unsaved until **Save**; ▶ next to Save tries them first.
 - **Create Mood** makes a mood from what plays now (the + on a folder makes it inside that folder); **Copy what's playing** does the same inside the mood you edit.
@@ -70,7 +69,7 @@ Only music changes; ambience and sounds play on. **Macros** also makes "Combat: 
 
 ## A mood per scene
 
-Set it in **Scene mood**, or Scene Config → Ambience → **Mood**. When the scene is activated, its mood starts. A scene without a mood ends the active one. The scene's own playlist keeps playing.
+Set it in Scene Config → Ambience → **Mood** (its own group, under Audio). When the scene is activated, its mood starts. A scene without a mood ends the active one. The scene's own playlist keeps playing.
 
 With Foundry Table Mode (0.27.4+), the mood starts after Table Mode has stopped the old scene's audio.
 

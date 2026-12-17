@@ -64,10 +64,13 @@ function addMoodField(app, html) {
   const options = [opt('', t('Scene.None'), !current), ...moods.map(m => opt(m.id, m.name, m.id === current))];
   if (current && !moods.some(m => m.id === current)) options.push(opt(current, `${current} (?)`, true));
 
-  const group = document.createElement('div');
-  group.className = 'form-group';
-  group.innerHTML = `<label>${escapeHtml(t('Scene.Mood'))}</label><div class="form-fields"><select name="${name}">${options.join('')}</select></div>`;
-  if (anchor) anchor.after(group); else tab.append(group);
+  // Its own group under Audio: a mood is more than sound (room light, effects, darkness).
+  const set = document.createElement('fieldset');
+  set.innerHTML = `<legend>${escapeHtml(t('Scene.Mood'))}</legend>
+    <div class="form-group"><label>${escapeHtml(t('Scene.Mood'))}</label><div class="form-fields"><select name="${name}">${options.join('')}</select></div>
+    <p class="hint">${escapeHtml(t('Scene.Hint'))}</p></div>`;
+  const audio = anchor?.closest('fieldset');
+  if (audio) audio.after(set); else if (anchor) anchor.after(set); else tab.append(set);
 }
 
 export function registerSceneHooks() {
