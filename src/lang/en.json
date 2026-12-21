@@ -5,7 +5,7 @@
   "MOODS.Manager.Import": "Import",
   "MOODS.Manager.Export": "Export",
   "MOODS.Manager.Macros": "Macros",
-  "MOODS.Manager.Empty": "No moods yet. Import a moods file to start.",
+  "MOODS.Manager.Empty": "No moods yet. Play some ambience or music in Playlists, then press Create Mood. Or import a moods file.",
   "MOODS.Import.Title": "Import moods",
   "MOODS.Import.Hint": "A moods file (.json). Moods with the same id are replaced.",
   "MOODS.Import.Ok": "Import",
@@ -75,7 +75,7 @@
   "MOODS.Tab.Room.pulse": "Pulse",
   "MOODS.Tab.Color": "Color",
   "MOODS.Tab.Brightness": "Brightness",
-  "MOODS.Tab.NoWebhook": "Set the room light webhook in Configure Settings → Mellow Moods.",
+  "MOODS.Tab.NoWebhook": "Room light needs a webhook, e.g. Home Assistant. Set it in Configure Settings → Mellow Moods → Room light webhook.",
   "MOODS.Tab.LegacyLight": "This mood also calls its own webhook from an older version.",
   "MOODS.Tab.Darkness": "Darkness",
   "MOODS.Tab.ScenesOwn": "Scene's own",
@@ -115,7 +115,7 @@
   "MOODS.Combat.Done.combat": "Fight — {list}",
   "MOODS.Combat.Done.boss": "Boss — {list}",
   "MOODS.Combat.Done.end": "After the fight — {list}",
-  "MOODS.Combat.Missing": "No {state} playlist in the combat set «{area}» or in Default. Set one in Combat music (gear).",
+  "MOODS.Combat.Missing": "No {state} playlist in the combat set «{area}» or in {default}. Set one in Combat music (gear).",
   "MOODS.Macros.CombatName": "Combat: {name}",
   "MOODS.Tab.Combat": "Combat",
   "MOODS.Tab.CombatHint": "Which combat set plays when you press Tension, Fight, Boss or End.",
@@ -142,5 +142,10 @@
   "MOODS.Tab.NoMood": "No mood",
   "MOODS.Tab.EditThis": "Edit this mood",
   "MOODS.Tab.StopAll": "Stop the mood and the combat music. The room light goes back to normal.",
-  "MOODS.Scene.Hint": "Sound, room light, effects and darkness. Starts when this Scene is activated."
+  "MOODS.Scene.Hint": "Sound, room light, effects and darkness. Starts when this Scene is activated.",
+  "MOODS.Settings.Webhook.Mixed": "Foundry is open over https but this webhook is http: the browser blocks the request, so the lights won't change. Use an https webhook URL (e.g. Home Assistant behind a reverse proxy, or its Nabu Casa URL), or open Foundry over http. See the README.",
+  "MOODS.Settings.Webhook.Blocked": "Test probably blocked: Foundry is open over https and the webhook is http, so the browser won't send it. See the warning under the field.",
+  "MOODS.Tab.MixedContent": "Foundry is open over https and the webhook is http: the browser blocks it and the room light won't change. Fix the URL in Configure Settings → Mellow Moods.",
+  "MOODS.Tab.LightBlocked": "Room light probably blocked: Foundry is open over https and the webhook is http.",
+  "MOODS.Sets.Default": "Default"
 }

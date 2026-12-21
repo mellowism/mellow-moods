@@ -1,5 +1,5 @@
 import { MODULE_ID, SLOTS, DEFAULT_SET, t, escapeHtml as esc } from './constants.js';
-import { getCombatSets, saveCombatSets, autoFill, uniqueKey, slugify, getMoods, saveMoods } from './store.js';
+import { getCombatSets, saveCombatSets, autoFill, uniqueKey, slugify, getMoods, saveMoods, setLabel } from './store.js';
 
 const { ApplicationV2 } = foundry.applications.api;
 
@@ -32,7 +32,7 @@ export class CombatSetsApp extends ApplicationV2 {
     };
     const rows = this.sets.map((s, i) => `
       <tr>
-        <td>${s.id === DEFAULT_SET ? `<input type="text" value="${esc(s.name)}" disabled aria-label="${esc(t('Tab.Name'))}">` : `<input type="text" data-i="${i}" data-slot="name" value="${esc(s.name)}" aria-label="${esc(t('Tab.Name'))}">`}</td>
+        <td>${s.id === DEFAULT_SET ? `<input type="text" value="${esc(setLabel(s))}" disabled aria-label="${esc(t('Tab.Name'))}">` : `<input type="text" data-i="${i}" data-slot="name" value="${esc(s.name)}" aria-label="${esc(t('Tab.Name'))}">`}</td>
         ${SLOTS.map(k => `<td>${select(i, k, s[k])}</td>`).join('')}
         <td>${s.id === DEFAULT_SET ? '' : `<button type="button" class="mm-x" data-action="remove" data-i="${i}" aria-label="${esc(t('Tab.Remove'))}"><i class="fa-solid fa-xmark"></i></button>`}</td>
       </tr>`).join('');

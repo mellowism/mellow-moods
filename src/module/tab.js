@@ -1,10 +1,10 @@
 import { MODULE_ID, ROOM_EFFECTS, RANDOM_EVERY, DEFAULT_SET, t, escapeHtml as esc } from './constants.js';
 import { getMoods, getMood, getActiveId, saveMoods, normalizeMood, getLibrary, putSaved, saveLibrary, uniqueKey, slugify,
-  getFolders, saveFolders, getCollapsed, setCollapsed, getCombatSets } from './store.js';
+  getFolders, saveFolders, getCollapsed, setCollapsed, getCombatSets, setLabel } from './store.js';
 import { openCombatSets } from './combat-sets.js';
 import { mood } from './engine.js';
 import { hasWeather, fxCatalog, readSceneEffects } from './weather.js';
-import { webhookUrl, sendRoom, roomPayload } from './light.js';
+import { webhookUrl, sendRoom, roomPayload, isMixedContent } from './light.js';
 import { importMoods, exportMoods } from './io.js';
 import { createMacros } from './macros.js';
 import { CSS } from './tab-css.js';
@@ -340,16 +340,24 @@ export class MoodsTab extends AbstractSidebarTab {
     const fx = ['none', ...ROOM_EFFECTS].map(e => `<button type="button" class="${(r?.effect ?? 'none') === e ? 'on' : ''}" data-action="roomEffect" data-v="${e}">${t(`Tab.Room.${e}`)}</button>`).join('');
     const on = r && r.effect !== 'off';
     const url = webhookUrl();
+    const legacy = d.light ? `<p class="mm-note">${t('Tab.LegacyLight')} <button type="button" class="mm-small" data-action="dropLegacy">${t('Tab.Remove')}</button></p>` : '';
+    // No webhook: only a hint where to set it (the mood keeps any room light it has).
+    if (!url) return `
+      <div class="mm-sec">
+        <div class="mm-sechead"><h3>${t('Tab.RoomLight')}</h3></div>
+        <p class="mm-note">${t('Tab.NoWebhook')}</p>
+        ${legacy}
+      </div>`;
     return `
       <div class="mm-sec">
         <div class="mm-sechead"><h3>${t('Tab.RoomLight')}</h3>
-          <button type="button" class="mm-small" data-action="testLight" ${r && url ? '' : 'disabled'}>${t('Tab.Test')}</button></div>
+          <button type="button" class="mm-small" data-action="testLight" ${r ? '' : 'disabled'}>${t('Tab.Test')}</button></div>
+        ${isMixedContent(url) ? `<p class="mm-note mm-warn"><i class="fa-solid fa-triangle-exclamation"></i> ${t('Tab.MixedContent')}</p>` : ''}
         <div class="mm-seg mm-wide">${fx}</div>
         ${on ? `<div class="mm-line mm-light"><input type="color" data-field="color" value="${esc(r.color)}" aria-label="${esc(t('Tab.Color'))}">
           <i class="fa-solid fa-sun"></i><input type="range" min="5" max="100" step="5" data-field="brightness" value="${r.brightness}" aria-label="${esc(t('Tab.Brightness'))}">
           <span class="mm-num">${r.brightness}%</span></div>` : ''}
-        ${url ? '' : `<p class="mm-note">${t('Tab.NoWebhook')}</p>`}
-        ${d.light ? `<p class="mm-note">${t('Tab.LegacyLight')} <button type="button" class="mm-small" data-action="dropLegacy">${t('Tab.Remove')}</button></p>` : ''}
+        ${legacy}
       </div>`;
   }
 
@@ -599,7 +607,9 @@ export class MoodsTab extends AbstractSidebarTab {
 
   static #onTestLight() {
     const p = roomPayload(this.draft);
-    if (p && sendRoom(p)) ui.notifications.info(t('Tab.LightSent'));
+    if (!p || !sendRoom(p)) return;
+    if (isMixedContent()) ui.notifications.warn(t('Tab.LightBlocked'));
+    else ui.notifications.info(t('Tab.LightSent'));
   }
 
   static #onPickImg() {
@@ -677,13 +687,14 @@ export function playingNow() {
 function combatOptions(value) {
   const sets = getCombatSets();
   const cur = value || DEFAULT_SET;
-  const opts = sets.map(s => `<option value="${esc(s.id)}"${s.id === cur ? ' selected' : ''}>${esc(s.name)}</option>`);
+  const opts = sets.map(s => `<option value="${esc(s.id)}"${s.id === cur ? ' selected' : ''}>${esc(setLabel(s))}</option>`);
   if (!sets.some(s => s.id === cur)) opts.push(`<option value="${esc(cur)}" selected>${esc(cur)} (?)</option>`);
   return opts.join('');
 }
 
 function summary(m, sets = getCombatSets()) {
-  const bits = [sets.find(s => s.id === (m.combat || DEFAULT_SET))?.name ?? `${m.combat} (?)`];
+  const set = sets.find(s => s.id === (m.combat || DEFAULT_SET));
+  const bits = [set ? setLabel(set) : `${m.combat} (?)`];
   if (m.music) bits.push(t('Tab.Sum.music'));
   if (m.layers.length) bits.push(t(m.layers.length === 1 ? 'Tab.Sum.sound' : 'Tab.Sum.sounds', { n: m.layers.length }));
   if (m.weather.length && hasWeather()) bits.push(t(m.weather.length === 1 ? 'Tab.Sum.effect' : 'Tab.Sum.effects', { n: m.weather.length }));

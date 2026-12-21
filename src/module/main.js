@@ -3,7 +3,7 @@ import { getMoods, getMood, getActiveId, initCombatSets, getCombatSets } from '.
 import { mood } from './engine.js';
 import { MoodsTab, registerTab } from './tab.js';
 import { registerSceneHooks, sceneMoodId } from './scene.js';
-import { sendRoom, testWebhook, flashRoom } from './light.js';
+import { sendRoom, testWebhook, flashRoom, isMixedContent } from './light.js';
 import { t } from './constants.js';
 import { startRandom, playOnce } from './random.js';
 import { combat, combatState, stopAll } from './combat.js';
@@ -28,7 +28,7 @@ import { combat, combatState, stopAll } from './combat.js';
  *   .combatState()  'tension' | 'combat' | 'boss' while combat music plays, else ''
  *   .stop()         stop everything: the mood and the combat music (the tab's Stop)
  *   .flash(thunder) one lightning flash in the room; with { playlist, sound } a variant of
- *                   that sound follows 1–3 s later, e.g. { playlist: "SFX - World", sound: "Thunder 1" }
+ *                   that sound follows 1–3 s later, e.g. { playlist: "Weather", sound: "Thunder 1" }
  * Hook: "mellow-moods.applied" (next, prev) after every switch.
  */
 
@@ -110,7 +110,23 @@ Hooks.on('renderSettingsConfig', (_app, html) => {
     ev.preventDefault();
     const url = input.value.trim();
     if (!url) return ui.notifications.warn(t('Settings.Webhook.Empty'));
-    if (testWebhook(url)) ui.notifications.info(t('Settings.Webhook.Sent'));
+    const blocked = isMixedContent(url);
+    if (testWebhook(url)) {
+      if (blocked) ui.notifications.warn(t('Settings.Webhook.Blocked'));
+      else ui.notifications.info(t('Settings.Webhook.Sent'));
+    }
   });
   input.after(button);
+
+  // https Foundry + http webhook: the browser blocks the request without a word. Say so here.
+  const warning = document.createElement('p');
+  warning.className = 'notes mm-mixed';
+  warning.style.color = 'var(--color-level-warning, #ee9b3a)';
+  warning.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> ${t('Settings.Webhook.Mixed')}`;
+  const update = () => { warning.hidden = !isMixedContent(input.value); };
+  update();
+  input.addEventListener('input', update);
+  const group = input.closest('.form-group');
+  if (group) group.append(warning);
+  else button.after(warning);
 });

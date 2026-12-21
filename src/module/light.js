@@ -20,6 +20,20 @@ export function webhookUrl() {
   try { return String(game.settings.get(MODULE_ID, SETTING.WEBHOOK) ?? '').trim(); } catch (_) { return ''; }
 }
 
+/**
+ * True when the browser will block the request as mixed content: Foundry is open over
+ * https and the webhook is plain http on another machine. fetch with "no-cors" fails
+ * silently then, so the lights never change. localhost / 127.0.0.1 / [::1] are allowed.
+ */
+export function isMixedContent(url = webhookUrl()) {
+  if (globalThis.location?.protocol !== 'https:') return false;
+  const u = String(url ?? '').trim();
+  if (!/^http:/i.test(u)) return false;
+  let host = '';
+  try { host = new URL(u).hostname.toLowerCase(); } catch (_) { return true; }
+  return !(host === 'localhost' || host.endsWith('.localhost') || host === '127.0.0.1' || host === '[::1]' || host === '::1');
+}
+
 function post(url, data) {
   if (!url) return false;
   try {

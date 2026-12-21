@@ -1,4 +1,4 @@
-import { MODULE_ID, SETTING, ROOM_EFFECTS, STRENGTH, RANDOM_EVERY, SLOTS, DEFAULT_SET } from './constants.js';
+import { MODULE_ID, SETTING, ROOM_EFFECTS, STRENGTH, RANDOM_EVERY, SLOTS, DEFAULT_SET, t } from './constants.js';
 
 /**
  * A mood, as stored (world setting) and as exported/imported (JSON):
@@ -265,9 +265,19 @@ function normSet(s) {
   return set;
 }
 
+// The Default set is stored as "Default" (playlists "Default - Combat" … fill it, and Home
+// Assistant gets it as tag); setLabel() shows it in the user's language.
+const DEFAULT_NAME = 'Default';
+
 function withDefault(list) {
   if (list.some(s => s.id === DEFAULT_SET)) return list;
-  return [{ id: DEFAULT_SET, name: 'Default', tension: '', combat: '', boss: '', after: '' }, ...list];
+  return [{ id: DEFAULT_SET, name: DEFAULT_NAME, tension: '', combat: '', boss: '', after: '' }, ...list];
+}
+
+/** A combat set's name as shown to the user: the Default set is localised. */
+export function setLabel(set) {
+  if (!set) return t('Sets.Default');
+  return set.id === DEFAULT_SET ? t('Sets.Default') : set.name;
 }
 
 function storedSets() {
@@ -331,7 +341,7 @@ export async function initCombatSets() {
     areas.set(slugify(area), area);
   }
   const sets = [...areas].map(([id, name]) => autoFill({ id, name, tension: '', combat: '', boss: '', after: '' }));
-  if (!sets.some(s => s.id === DEFAULT_SET)) sets.unshift(autoFill({ id: DEFAULT_SET, name: 'Default', tension: '', combat: '', boss: '', after: '' }));
+  if (!sets.some(s => s.id === DEFAULT_SET)) sets.unshift(autoFill({ id: DEFAULT_SET, name: DEFAULT_NAME, tension: '', combat: '', boss: '', after: '' }));
   await saveCombatSets(sets);
   return true;
 }

@@ -1,6 +1,6 @@
 import { MODULE_ID, SETTING, DEFAULT_SET, t } from './constants.js';
 import { mood as applyMoodSwitch } from './engine.js';
-import { getMood, getActiveId, getCombatSets, getCombatSet, slugify } from './store.js';
+import { getMood, getActiveId, getCombatSets, getCombatSet, slugify, setLabel } from './store.js';
 import { findPlaylist } from './sound.js';
 import { sendRoom, webhookUrl } from './light.js';
 
@@ -50,22 +50,27 @@ export async function combat(state, { light, quiet = false } = {}) {
   let pick = findPlaylist(set?.[slot]) ?? findPlaylist(fallback?.[slot]);
   if (!pick && state === 'end') pick = findPlaylist(mood?.music);   // back to the mood's own music, if it has one
 
-  for (const p of game.playlists) {
-    if (p.channel === 'music' && p !== pick && isPlaying(p)) await p.stopAll();
+  // Only stop other music when there is something to switch to (End without a playlist
+  // still stops the combat music, as before).
+  if (pick || state === 'end') {
+    for (const p of game.playlists) {
+      if (p.channel === 'music' && p !== pick && isPlaying(p)) await p.stopAll();
+    }
   }
   if (pick && !isPlaying(pick)) await pick.playAll();
 
-  const area = set?.name ?? 'Default';
+  const tag = set?.name ?? getCombatSet(DEFAULT_SET)?.name ?? 'Default';   // stored name, for Home Assistant and hooks
+  const area = setLabel(set);                                                // shown to the user
   if (light !== null && webhookUrl()) {
     if (state === 'end') sendRoom({ restore: 'combat' });
-    else sendRoom({ ...(light ?? LIGHT[state]), mood: mood?.id ?? '', tag: area, snapshot: 'combat' });
+    else sendRoom({ ...(light ?? LIGHT[state]), mood: mood?.id ?? '', tag, snapshot: 'combat' });
   }
 
   await setCombatState(state === 'end' ? '' : state);
-  Hooks.callAll(`${MODULE_ID}.combat`, state, area, pick?.name ?? null);
+  Hooks.callAll(`${MODULE_ID}.combat`, state, tag, pick?.name ?? null);
   if (quiet) return pick;
   if (pick) ui.notifications.info(t(`Combat.Done.${state}`, { area, list: pick.name }));
-  else if (state !== 'end') ui.notifications.warn(t('Combat.Missing', { area, state: t(`Combat.State.${state}`) }));
+  else if (state !== 'end') ui.notifications.warn(t('Combat.Missing', { area, state: t(`Combat.State.${state}`), default: setLabel(fallback) }));
   return pick;
 }
 

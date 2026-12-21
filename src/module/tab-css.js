@@ -44,6 +44,7 @@ export const CSS = `
 .mm-tab .mm-fxname { flex: 1; min-width: 0; height: 24px; }
 .mm-tab .mm-note { opacity: 0.75; font-size: var(--font-size-12, 12px); margin: 0; white-space: nowrap; }
 .mm-tab p.mm-note { white-space: normal; }
+.mm-tab p.mm-note.mm-warn { opacity: 1; color: var(--color-level-warning, #ee9b3a); }
 .mm-tab .mm-copy { display: flex; flex-direction: column; gap: 4px; padding: 6px; border: 1px solid var(--color-border-highlight, #ff6400); border-radius: 4px; font-size: var(--font-size-12, 12px); }
 .mm-tab .mm-group h4 { margin: 0 0 4px; border: 0; font-size: var(--font-size-13, 13px); font-weight: 600; }
 .mm-tab .mm-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
