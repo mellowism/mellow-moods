@@ -4,8 +4,8 @@
   "description": "One click sets the whole room: ambience, music, sound effects, FXMaster weather, scene darkness and your real room lights (Home Assistant). Built in a sidebar tab, with a mood per scene and combat music by area.",
   "version": "0.6.5",
   "compatibility": {
-    "minimum": "13",
-    "verified": "14"
+    "minimum": "14",
+    "verified": "14.371"
   },
   "authors": [
     {
@@ -33,12 +33,20 @@
       {
         "id": "fxmaster",
         "type": "module",
-        "reason": "Weather on the map (rain, snow, fog, embers …). Without it, moods skip weather."
+        "compatibility": {
+          "minimum": "8.0.0"
+        },
+        "reason": "Weather on the map (rain, snow, fog, embers …). Without it, moods skip weather. Needs FXMaster 8.0 or newer."
+      },
+      {
+        "id": "foundry-table-mode",
+        "type": "module",
+        "reason": "Table-TV tools for in-person play. With it, a scene's mood starts after Table Mode has stopped the old scene's audio."
       }
     ]
   },
-  "manifest": "https://raw.githubusercontent.com/mellowism/mellow-moods/main/module.json",
-  "download": "https://github.com/mellowism/mellow-moods/releases/latest/download/mellow-moods.zip",
+  "manifest": "https://github.com/mellowism/mellow-moods/releases/latest/download/module.json",
+  "download": "https://github.com/mellowism/mellow-moods/releases/download/v0.6.5/mellow-moods.zip",
   "protected": false,
   "library": false
 }
