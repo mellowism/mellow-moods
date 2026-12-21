@@ -1,0 +1,69 @@
+{
+  "module": "mellow-moods",
+  "version": "0.7.0",
+  "moods": [
+    {
+      "id": "sample-tavern",
+      "name": "Tavern",
+      "img": "",
+      "folder": "sample-moods",
+      "combat": "",
+      "ambience": "Tavern",
+      "music": "Tavern Music",
+      "layers": [],
+      "room": { "effect": "candle", "color": "#ff9a3c", "brightness": 55 },
+      "weather": [],
+      "darkness": null
+    },
+    {
+      "id": "sample-forest",
+      "name": "Forest",
+      "img": "",
+      "folder": "sample-moods",
+      "combat": "",
+      "ambience": "Forest",
+      "music": "",
+      "layers": [
+        { "playlist": "Nature", "sound": "Crow 1", "volume": 0.5, "mode": "random", "every": [20, 60], "flash": false }
+      ],
+      "room": { "effect": "steady", "color": "#7fbf5a", "brightness": 60 },
+      "weather": [{ "kind": "particle", "type": "leaves", "strength": "light" }],
+      "darkness": 0.1
+    },
+    {
+      "id": "sample-cave",
+      "name": "Cave",
+      "img": "",
+      "folder": "sample-moods",
+      "combat": "sample-underground",
+      "ambience": "Underground - Cave",
+      "music": "",
+      "layers": [
+        { "playlist": "Nature", "sound": "Water Drips 1", "volume": 0.6, "mode": "random", "every": [10, 40], "flash": false }
+      ],
+      "room": { "effect": "steady", "color": "#1e6e82", "brightness": 25 },
+      "weather": [{ "kind": "particle", "type": "fog", "strength": "light" }],
+      "darkness": 0.4
+    },
+    {
+      "id": "sample-storm",
+      "name": "Storm",
+      "img": "",
+      "folder": "sample-moods",
+      "combat": "",
+      "ambience": "Storm",
+      "music": "",
+      "layers": [
+        { "playlist": "Weather", "sound": "Thunder 1", "volume": 0.8, "mode": "random", "every": [20, 60], "flash": true }
+      ],
+      "room": { "effect": "steady", "color": "#3c5a96", "brightness": 30 },
+      "weather": [{ "kind": "particle", "type": "rain", "strength": "heavy" }],
+      "darkness": 0.6
+    }
+  ],
+  "folders": [{ "id": "sample-moods", "name": "Sample moods" }],
+  "combatSets": [
+    { "id": "sample-underground", "name": "Underground", "tension": "Underground - Tension", "combat": "Underground - Combat", "boss": "", "after": "Underground - Explore" }
+  ],
+  "library": []
+}

@@ -7,6 +7,14 @@ blueprint:
     Put the webhook URL in Foundry: Configure Settings → Mellow Moods → Room light webhook,
     e.g. http://homeassistant.local:8123/api/webhook/mellow_moods
 
+    The request comes from the GM's browser, so that computer must reach Home Assistant.
+    If Foundry is opened over https, the browser blocks an http webhook: use an https URL
+    for Home Assistant (reverse proxy, or your Nabu Casa / public URL). This blueprint only
+    accepts calls from your local network (local_only: true). For a public URL, take control
+    of the automation (⋮ → Take control) and set local_only: false in its trigger, AND change
+    the webhook ID below to a long random one (e.g. mellow_moods_8f3k2q9x7w): anyone who
+    knows the URL can then set your lights.
+
     Stop (no mood) sets the normal light (2700 K by default), or puts the lights back the way
     they were before the first mood — your choice below.
     WLED effects (Candle, Fire …) are used on lights that have them; other lights get the
