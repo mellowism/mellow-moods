@@ -2,6 +2,28 @@
 
 All notable changes to Mellow Moods are documented here.
 
+## [0.7.0] — 2026-12-21
+
+Ready to share: clearer setup for newcomers and a warning for the most common room-light problem.
+
+### Added
+- **Warning when the browser blocks the room light.** If Foundry is open over https and the webhook is http, the browser silently refuses to send it. The module now says so under the webhook setting and in the mood editor, and **Test** says the test was probably blocked instead of "sent".
+- **Sample moods file** (`examples/sample-moods.json`): four moods with generic playlist names to import and try.
+- README: a full **Room lights with Home Assistant** guide (one-click blueprint import, three ways to fix https/http, the effect names), a **Troubleshooting** section, and notes on where random sounds run.
+- Foundry Table Mode is listed as a recommended module.
+
+### Changed
+- **Needs Foundry v14** (verified on 14.371). v13 is no longer supported.
+- FXMaster must be **8.0 or newer** for effects.
+- The empty Moods tab now explains how to start: play some ambience or music, then press **Create Mood**.
+- With no webhook set, the Room light part of the editor only shows where to set one.
+- The Default combat set's name can be translated.
+- Install and updates now use the manifest from the latest GitHub release, and each version downloads its own zip.
+- Blueprint: explains that the request comes from the GM's browser, and asks for a random webhook ID if you allow calls from outside your network.
+
+### Fixed
+- Pressing Tension, Fight or Boss with no playlist set for it no longer stops the music that was playing. It only warns.
+
 ## [0.6.5] — 2026-12-17
 
 ### Fixed
